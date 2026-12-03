@@ -374,6 +374,31 @@ pre,.scroll{overflow-x:auto}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{min-height:118px;padding:12px}.kpi .n{font-size:19px}.kpi svg.sp{display:none}.kpi .badge{display:none}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
 @media(min-width:1600px){.fig{min-height:340px}}
+.bkbar{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-top:0}
+.bkbar h2{font-size:17px}
+.bkfy{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--mut)}
+.upg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}
+.upc{border:1px dashed color-mix(in srgb,var(--vio) 40%,var(--line));border-radius:14px;padding:12px 14px;background:var(--soft)}
+.uph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.uph button{min-height:34px;font-size:12.5px}
+.upc p{margin:6px 0 0;font-size:12px}
+.ups{font-size:12.5px;margin-top:8px;display:flex;flex-direction:column;gap:3px}
+.ups .ok{color:var(--green);font-weight:600}
+small.was,small.same,small.new{display:block;font-size:11px;font-weight:600}
+small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{color:var(--green)}
+.bkw td,.bkw th{white-space:nowrap}
+.bkw tr.qt td{background:var(--soft);font-weight:600}
+.bkw tr.gt td{background:var(--vioS);font-weight:700;border-top:2px solid color-mix(in srgb,var(--vio) 45%,transparent)}
+.bkw tr.reb td{background:color-mix(in srgb,#f59e0b 8%,transparent)}
+.bkw .cnd{display:block;font-size:11px;font-weight:400;margin-top:2px;white-space:normal;max-width:22em}
+.xdel{min-height:26px;padding:0 8px;font-size:11.5px;border-radius:7px;color:var(--red)}
+.bkd{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+.bkdh{display:flex;justify-content:space-between;align-items:center}.bkdh i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.bkdh em{font-style:normal;font-size:20px;font-weight:700}
+.bkdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bkdg small{display:block;font-size:11.5px;color:var(--mut)}.bkdg b{display:block;font-size:16px}.bkdg span{font-size:11.5px;color:var(--mut)}
+.tag.warn{background:#f59e0b}
+.achin{width:96px;min-height:34px;padding:4px 8px;font-size:13px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -385,6 +410,11 @@ pre,.scroll{overflow-x:auto}
     <div class="sub" id="gCNsub">
       <a href="#dashboard" id="tDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>CN Dashboard</a>
       <a href="#deals" id="tDeals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Deals</a>
+    </div>
+    <button type="button" class="grp" id="gBK" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Backend CN Tracker<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="sub" id="gBKsub">
+      <a href="#bk-dashboard" id="tBkDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Backend Dashboard</a>
+      <a href="#bk-working" id="tBkWork"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Backend Working</a>
     </div>
   </nav>
   <div hidden><button type="button" id="bNew"></button><button type="button" id="bImp"></button><button type="button" id="bExp"></button></div>
@@ -476,6 +506,63 @@ pre,.scroll{overflow-x:auto}
       <div class="conf" id="clrConf">Delete ALL deals from the Google Sheet? Export Excel first if you need a backup.
         <div class="fa"><button type="button" class="red" id="bClrYes">Yes, delete all</button><button type="button" id="bClrNo">Keep</button></div>
       </div>
+    </div>
+  </section>
+  <section id="vBkDash" hidden>
+    <div class="bkbar card">
+      <div><h2>Backend CN Dashboard</h2><p class="cap" style="margin:0">Apple purchase revenue vs backend credit notes from distributors · Apple months (5-4-4)</p></div>
+      <label class="bkfy">Financial year<select id="bkFy"></select></label>
+    </div>
+    <div class="kpis">
+      <div class="kpi g1"><div class="top"><span class="l">Purchase Revenue</span><span class="badge" id="bkRevS">–</span></div><div class="bot"><div><div class="s">Ingram + Redington</div><div class="n" id="bkRev">–</div></div><svg class="sp" id="bkSpRev" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
+      <div class="kpi g2"><div class="top"><span class="l">Backend CN Received</span><span class="badge" id="bkCnS">–</span></div><div class="bot"><div><div class="s">Monthly + quarterly rebate</div><div class="n" id="bkCn">–</div></div><svg class="sp" id="bkSpCn" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
+      <div class="kpi g4"><div class="top"><span class="l">Backend %</span><span class="badge" id="bkPctS">–</span></div><div class="bot"><div><div class="s">CN ÷ revenue</div><div class="n" id="bkPct">–</div></div><svg class="sp" id="bkSpPct" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
+      <div class="kpi g3"><div class="top"><span class="l">Expected, not received</span><span class="badge" id="bkDueS">–</span></div><div class="bot"><div><div class="s">1.6% fixed, from Q3'26</div><div class="n" id="bkDue">–</div></div><svg class="sp" id="bkSpDue" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ch"><div><h2>Backend % by month</h2><p class="cap">Monthly CN ÷ revenue · dashed line = 1.6% fixed margin</p></div>
+          <div class="legend"><span><i style="background:#7c3aed"></i>Total</span><span><i style="background:#3b82f6"></i>Ingram</span><span><i style="background:#f59e0b"></i>Redington</span></div></div>
+        <div class="fig"><svg id="bkSvg" role="img" aria-label="Backend percent by month"></svg><div id="bkTip" class="qtip" hidden></div></div>
+      </div>
+      <div class="card">
+        <h2>Disti comparison</h2><p class="cap">Selected year</p>
+        <div id="bkDisti"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card tcard">
+        <div class="ch"><div><h2>Expected vs received</h2><p class="cap" style="margin:0">1.6% of each month's revenue, from Q3'26 · per disti</p></div></div>
+        <div class="scroll sbox-scroll"><table class="stack" id="bkExpT"></table></div>
+      </div>
+      <div class="card tcard">
+        <div class="ch"><div><h2>Quarterly rebate</h2><p class="cap" style="margin:0">Enter target achievement % · slab decides extra rebate on the quarter's revenue</p></div></div>
+        <div class="scroll"><table class="stack" id="bkRebT"></table></div>
+        <div class="foot"><span class="muted" id="bkSlabTxt"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vBkWork" hidden>
+    <div class="card" data-need="editor">
+      <div class="ch"><div><h2>Upload files</h2><p class="cap" style="margin:0">Add any one, two or all three — then review and save. Months already saved are replaced only for the file you upload.</p></div></div>
+      <div class="upg">
+        <div class="upc" id="upRed"><div class="uph"><b>Redington billing</b><button type="button" data-bkf="red">Choose file</button></div><p class="muted">Sheet "Data" · removes Demo (Vendor Part Code 3…) and Apple Protect · Net Value</p><div class="ups"></div></div>
+        <div class="upc" id="upIng"><div class="uph"><b>Ingram billing</b><button type="button" data-bkf="ing">Choose file</button></div><p class="muted">Removes VPN starting with 3 or - · Sales amount</p><div class="ups"></div></div>
+        <div class="upc" id="upCn"><div class="uph"><b>Backend CN</b><button type="button" data-bkf="cn">Choose file</button></div><p class="muted">ND · Date of Credit Note · Total CN Value · same-date CNs are added together</p><div class="ups"></div></div>
+      </div>
+      <input type="file" id="bkFile" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+      <div id="bkReview" hidden>
+        <h2 style="margin-top:18px">Review before saving</h2>
+        <div class="scroll"><table class="stack" id="bkRevT"></table></div>
+        <div id="bkMapWrap" hidden><h2 style="margin-top:18px">CN → month</h2><p class="cap">Filled in date order: the 1st CN date goes to the first month without a CN, the 2nd to the next, and so on. Change any line if needed.</p>
+          <div class="scroll"><table class="stack" id="bkMapT"></table></div></div>
+        <div class="fa" style="padding:0;justify-content:flex-end"><button type="button" id="bkDiscard">Discard</button><button type="button" class="pri" id="bkSave">Save to Google Sheet</button></div>
+      </div>
+    </div>
+    <div class="card tcard" style="margin-top:16px">
+      <div class="ch"><div><h2>Backend Margins CNs &amp; Working</h2><p class="cap" style="margin:0" id="bkWCap"></p></div><button type="button" id="bkExport">Export Excel</button></div>
+      <div class="scroll"><table class="stack bkw" id="bkWorkT"></table></div>
     </div>
   </section>
 </main>
@@ -800,6 +887,242 @@ const OHEAD='<thead><tr><th>Disti</th><th>Deal</th><th>Quarter</th><th class="nu
 function openRow(d){return`<tr class="click" data-id="${esc(d.id)}"><td><b>${esc(d.disti)}</b></td><td class="det">${esc(d.details)}</td><td>${esc(d.qtr)}</td><td class="num">₹${inr(d.billing||0)}</td><td class="num"><span class="pendv">₹${inr(pending(d))}</span></td><td><span class="tag open">Open</span></td></tr>`}
 document.addEventListener('click',e=>{const p=e.target.closest('[data-proxy]');if(p)$(p.dataset.proxy).click()});
 $('gCN').addEventListener('click',()=>{const s=$('gCNsub'),o=s.hidden;s.hidden=!o;$('gCN').setAttribute('aria-expanded',String(o))});
+/* ================= Backend CN Tracker ================= */
+const BK_FIXED=0.016, BK_FIXED_FROM='2026-03-29';          // 1.6% fixed backend from Q3'26 (Apple April 2026)
+const BK_SLABS=[[108,0.006],[100,0.004],[90,0.004],[80,0.003],[0,0]];   // achievement % → extra quarterly rebate (100–108% assumed 0.4%)
+const BK_MON={1:['Oct','Nov','Dec'],2:['Jan','Feb','Mar'],3:['Apr','May','Jun'],4:['Jul','Aug','Sep']};
+let bk=[];                                                  // rows from Google Sheet "Backend"
+let bkPend={months:{},cn:[],files:{}};                      // uploaded but not saved
+const ymdU=t=>{const d=new Date(t);return d.toISOString().slice(0,10)};
+function applePeriod(t){                                    // t = UTC ms of a date
+  const y=new Date(t).getUTCFullYear();
+  const fy=t>lastSatSep(y)?y+1:y,start=lastSatSep(fy-1)+864e5,total=Math.round((lastSatSep(fy)-start)/864e5+1)/7;
+  const w=Math.floor((t-start)/864e5/7),q1=total===53?14:13;
+  let q,wq,qs,ms;
+  if(w<q1){q=1;wq=w;qs=0;ms=[q1-8,4,4]}else{q=2+Math.floor((w-q1)/13);wq=(w-q1)%13;qs=q1+(q-2)*13;ms=[5,4,4]}
+  const m=wq<ms[0]?0:wq<ms[0]+ms[1]?1:2;
+  const mstart=start+(qs+ms.slice(0,m).reduce((a,b)=>a+b,0))*7*864e5;
+  return{qtr:`Q${q}'${String(fy%100).padStart(2,'0')}`,label:`${BK_MON[q][m]}-${q===1?fy-1:fy}`,start:ymdU(mstart),fy};
+}
+function parseDay(v){                                       // → UTC ms or null
+  if(v instanceof Date&&!isNaN(v)){const x=new Date(v.getTime()+432e5);return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())}   // +12h: SheetJS dates can be a few seconds before midnight
+  if(typeof v==='number'&&window.XLSX){const p=XLSX.SSF.parse_date_code(v);return p?Date.UTC(p.y,p.m-1,p.d):null}
+  const s=String(v||'').trim();let m;
+  if(m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))return Date.UTC(+m[1],m[2]-1,+m[3]);
+  if(m=/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/.exec(s)){let yy=+m[3];if(yy<100)yy+=2000;return Date.UTC(yy,m[2]-1,+m[1])}
+  return null;
+}
+const bkNum=v=>{if(typeof v==='number')return v;const n=Number(String(v??'').replace(/[,₹\s]/g,''));return isFinite(n)?n:0};
+const bkKey=(row,...names)=>{const ks=Object.keys(row);for(const n of names){const k=ks.find(x=>x.trim().toLowerCase()===n.toLowerCase());if(k)return k}return null};
+function bkRows(){return bk.map(r=>({...r,ingRev:num(r.ingRev)||0,redRev:num(r.redRev)||0,ingCN:num(r.ingCN)||0,redCN:num(r.redCN)||0,achievement:num(r.achievement)}))}
+
+/* ---------- read the three files ---------- */
+async function bkRead(kind,file){
+  const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});
+  let sheet=wb.SheetNames[0];if(kind==='red'&&wb.SheetNames.includes('Data'))sheet='Data';
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{defval:'',raw:true});
+  if(!rows.length)throw new Error('Sheet "'+sheet+'" is empty');
+  const r0=rows[0],out={kind,file:file.name,total:rows.length,months:{}};
+  const addM=(t,amt)=>{const p=applePeriod(t),m=out.months[p.label]??={...p,amt:0,rows:0};m.amt+=amt;m.rows++};
+  if(kind==='red'){
+    const kD=bkKey(r0,'Invoice Date'),kV=bkKey(r0,'Net Value'),kP=bkKey(r0,'Vendor Part Code'),kG=bkKey(r0,'Material Group Description');
+    if(!kD||!kV||!kP||!kG)throw new Error('Redington file needs: Invoice Date, Net Value, Vendor Part Code, Material Group Description');
+    out.removed=[['Demo (Vendor Part Code 3…)',0,0],['Apple Protect',0,0],['No date',0,0]];
+    for(const r of rows){const v=bkNum(r[kV]);
+      if(String(r[kP]).trim().startsWith('3')){out.removed[0][1]++;out.removed[0][2]+=v;continue}
+      if(String(r[kG]).trim()==='APAP- Apple Protect'){out.removed[1][1]++;out.removed[1][2]+=v;continue}
+      const t=parseDay(r[kD]);if(t==null){out.removed[2][1]++;out.removed[2][2]+=v;continue}
+      addM(t,v)}
+  }else if(kind==='ing'){
+    const kD=bkKey(r0,'Invoice date'),kV=bkKey(r0,'Sales amount'),kP=bkKey(r0,'VPN');
+    if(!kD||!kV||!kP)throw new Error('Ingram file needs: Invoice date, Sales amount, VPN');
+    out.removed=[['VPN starting 3 / -',0,0],['No date',0,0]];
+    for(const r of rows){const v=bkNum(r[kV]),p=String(r[kP]).trim();
+      if(p.startsWith('3')||p.startsWith('-')){out.removed[0][1]++;out.removed[0][2]+=v;continue}
+      const t=parseDay(r[kD]);if(t==null){out.removed[1][1]++;out.removed[1][2]+=v;continue}
+      addM(t,v)}
+  }else{
+    const kN=bkKey(r0,'ND'),kD=bkKey(r0,'Date of Credit Note'),kV=bkKey(r0,'Total CN Value'),kR=bkKey(r0,'Credit Note Reference');
+    if(!kN||!kD||!kV)throw new Error('Backend CN file needs: ND, Date of Credit Note, Total CN Value');
+    const g={};out.removed=[['No date / ND',0,0]];
+    for(const r of rows){const nd=String(r[kN]).trim().toLowerCase().startsWith('red')?'Redington':String(r[kN]).trim().toLowerCase().startsWith('ing')?'Ingram':'';
+      const t=parseDay(r[kD]),v=bkNum(r[kV]);if(!nd||t==null){out.removed[0][1]++;out.removed[0][2]+=v;continue}
+      const k=nd+'|'+t,x=g[k]??={nd,t,total:0,count:0,refs:[]};x.total+=v;x.count++;if(kR&&r[kR]!=='')x.refs.push(String(r[kR]))}
+    out.cn=Object.values(g).sort((a,b)=>a.nd.localeCompare(b.nd)||a.t-b.t);
+  }
+  return out;
+}
+
+/* ---------- review + CN sequence mapping ---------- */
+function bkMonthsAll(){                                      // saved + pending months, sorted
+  const m={};for(const r of bkRows())if(r.kind==='month')m[r.label]={label:r.label,qtr:r.qtr,start:r.start,ingRev:r.ingRev,redRev:r.redRev,ingCN:r.ingCN,redCN:r.redCN};
+  for(const [l,p] of Object.entries(bkPend.months)){m[l]??={label:l,qtr:p.qtr,start:p.start,ingRev:0,redRev:0,ingCN:0,redCN:0};if(p.ingRev!=null)m[l].ingRev=p.ingRev;if(p.redRev!=null)m[l].redRev=p.redRev}
+  return Object.values(m).sort((a,b)=>a.start.localeCompare(b.start));
+}
+function bkAutoMap(){
+  const ms=bkMonthsAll(),used={Ingram:new Set(),Redington:new Set()};
+  for(const c of bkPend.cn){
+    const rk=c.nd==='Ingram'?'ingRev':'redRev',ck=c.nd==='Ingram'?'ingCN':'redCN';
+    const free=ms.find(m=>m[rk]>0&&!(m[ck]>0)&&!used[c.nd].has(m.label));
+    c.target=free?free.label:'';if(free)used[c.nd].add(free.label);
+  }
+}
+function bkTargets(){const ms=bkMonthsAll(),qs=[...new Set(ms.map(m=>m.qtr))];return[...ms.map(m=>[m.label,m.label]),...qs.map(q=>[q+'-REB',q+' quarterly rebate'])]}
+function bkReview(){
+  const has=Object.keys(bkPend.files).length;$('bkReview').hidden=!has;if(!has)return;
+  const saved={};for(const r of bkRows())if(r.kind==='month')saved[r.label]=r;
+  const ls=Object.keys(bkPend.months).sort((a,b)=>bkPend.months[a].start.localeCompare(bkPend.months[b].start));
+  const cell=(n,o)=>n==null?'<span class="muted">—</span>':`₹${inr(n)}${o&&Math.round(o)!==Math.round(n)?`<small class="was">was ₹${inr(o)}</small>`:(o?'<small class="same">same as saved</small>':'<small class="new">new</small>')}`;
+  $('bkRevT').innerHTML=ls.length?`<thead><tr><th>Apple Qtr</th><th>Month</th><th>Dates</th><th class="num">Ingram revenue</th><th class="num">Redington revenue</th></tr></thead><tbody>`+ls.map(l=>{const p=bkPend.months[l],o=saved[l]||{};
+    const end=ymdU(Date.parse(p.start)+(['Oct','Jan','Apr','Jul'].includes(l.slice(0,3))?35:28)*864e5-864e5);
+    return`<tr><td>${esc(p.qtr)}</td><td><b>${esc(l)}</b></td><td class="muted">${p.start.slice(8)}/${p.start.slice(5,7)} – ${end.slice(8)}/${end.slice(5,7)}</td><td class="num">${cell(p.ingRev,o.ingRev)}</td><td class="num">${cell(p.redRev,o.redRev)}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="muted">No revenue file in this upload.</td></tr></tbody>';
+  $('bkMapWrap').hidden=!bkPend.cn.length;
+  if(bkPend.cn.length){const opts=bkTargets();
+    $('bkMapT').innerHTML=`<thead><tr><th>Disti</th><th>CN date</th><th class="num">CNs</th><th class="num">Total CN</th><th>Goes to</th></tr></thead><tbody>`+bkPend.cn.map((c,i)=>`<tr><td><b>${esc(c.nd)}</b></td><td>${esc(new Date(c.t).toLocaleDateString('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}))}</td><td class="num">${c.count}</td><td class="num"><b>₹${inr(c.total)}</b></td>
+      <td><select data-cnmap="${i}"><option value="">— skip —</option>${opts.map(([v,t])=>`<option value="${esc(v)}"${v===c.target?' selected':''}>${esc(t)}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>';}
+}
+function bkSummary(box,o){
+  const rem=o.removed.filter(r=>r[1]).map(r=>`${r[0]}: ${r[1]} rows (₹${short(r[2])})`).join(' · ');
+  const months=o.months?Object.values(o.months).sort((a,b)=>a.start.localeCompare(b.start)):[];
+  const body=o.kind==='cn'?`${o.cn.length} CN dates · ₹${short(o.cn.reduce((s,c)=>s+c.total,0))}`:`${months.length} Apple month${months.length===1?'':'s'} · ₹${short(months.reduce((s,m)=>s+m.amt,0))} (${months[0]?.label||''}${months.length>1?' → '+months.at(-1).label:''})`;
+  box.querySelector('.ups').innerHTML=`<div class="ok">✓ ${esc(o.file)}</div><div>${o.total} rows read · ${esc(body)}</div>${rem?`<div class="muted">Removed — ${esc(rem)}</div>`:''}`;
+}
+$('bkFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';const kind=$('bkFile').dataset.kind;if(!f||!kind)return;
+  const box=$(kind==='red'?'upRed':kind==='ing'?'upIng':'upCn');box.querySelector('.ups').innerHTML='<div class="muted">Reading…</div>';
+  try{
+    if(!window.XLSX)throw new Error('Excel library did not load — check internet');
+    const o=await bkRead(kind,f);bkPend.files[kind]=o;
+    if(kind==='cn'){bkPend.cn=o.cn.map(c=>({...c}))}
+    else{const rk=kind==='ing'?'ingRev':'redRev';
+      for(const p of Object.values(bkPend.months))delete p[rk];
+      for(const m of Object.values(o.months)){const p=bkPend.months[m.label]??={qtr:m.qtr,start:m.start};p[rk]=m.amt}
+      for(const [l,p] of Object.entries(bkPend.months))if(p.ingRev==null&&p.redRev==null)delete bkPend.months[l];}
+    if(bkPend.cn.length)bkAutoMap();
+    bkSummary(box,o);bkReview();
+  }catch(err){box.querySelector('.ups').innerHTML=`<div class="pendv">${esc(err.message||String(err))}</div>`}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bkf]');if(b){$('bkFile').dataset.kind=b.dataset.bkf;$('bkFile').click()}});
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-cnmap]');if(s)bkPend.cn[+s.dataset.cnmap].target=s.value});
+$('bkDiscard').addEventListener('click',()=>{bkPend={months:{},cn:[],files:{}};for(const id of['upRed','upIng','upCn'])$(id).querySelector('.ups').innerHTML='';bkReview()});
+$('bkSave').addEventListener('click',async()=>{
+  const items={},put=(key,data)=>{items[key]??={key,data:{}};Object.assign(items[key].data,data)};
+  for(const [l,p] of Object.entries(bkPend.months)){const d={kind:'month',label:l,qtr:p.qtr,start:p.start};if(p.ingRev!=null)d.ingRev=Math.round(p.ingRev*100)/100;if(p.redRev!=null)d.redRev=Math.round(p.redRev*100)/100;put(l,d)}
+  const agg={};for(const c of bkPend.cn){if(!c.target)continue;const k=c.target+'|'+c.nd,a=agg[k]??={target:c.target,nd:c.nd,total:0,dates:[]};a.total+=c.total;a.dates.push(new Date(c.t).toISOString().slice(0,10))}
+  const all=Object.fromEntries(bkMonthsAll().map(m=>[m.label,m]));
+  for(const a of Object.values(agg)){const ck=a.nd==='Ingram'?'ingCN':'redCN',dk=a.nd==='Ingram'?'ingCNDates':'redCNDates';
+    if(a.target.endsWith('-REB')){const q=a.target.slice(0,-4),m=Object.values(all).find(x=>x.qtr===q);put(a.target,{kind:'qrebate',label:q+' quarterly rebate',qtr:q,start:m?m.start:'',[ck]:Math.round(a.total*100)/100,[dk]:a.dates.join(', ')})}
+    else{const m=all[a.target];put(a.target,{kind:'month',label:a.target,qtr:m.qtr,start:m.start,[ck]:Math.round(a.total*100)/100,[dk]:a.dates.join(', ')})}}
+  const list=Object.values(items);if(!list.length){say('Nothing to save.',true);return}
+  const btn=$('bkSave');btn.disabled=true;btn.textContent='Saving…';
+  try{await call({action:'bkUpsert',items:list});say(`Saved ${list.length} row${list.length>1?'s':''} to Backend sheet.`);$('bkDiscard').click();await refresh(true)}
+  catch(err){say('Save failed: '+(err?.message||'error'),true)}
+  btn.disabled=false;btn.textContent='Save to Google Sheet';
+});
+
+/* ---------- working table ---------- */
+let bkX=[];
+function bkWorking(){
+  const R=bkRows(),ms=R.filter(r=>r.kind==='month').sort((a,b)=>a.start.localeCompare(b.start)),rb=R.filter(r=>r.kind==='qrebate');
+  const lines=[],tot={ir:0,rr:0,ic:0,rc:0};bkX=[];const pp=(a,b)=>b?Math.round(a/b*10000)/100:0;
+  const p=(a,b)=>b?(a/b*100).toFixed(2)+'%':'0.00%';
+  const row=(cls,q,l,ir,rr,ic,rc,extra='')=>`<tr class="${cls}"><td>${esc(q)}</td><td><b>${esc(l)}</b>${extra}</td><td class="num">₹${inr(ir)}</td><td class="num">₹${inr(rr)}</td><td class="num">₹${inr(ir+rr)}</td><td class="num">₹${inr(ic)}</td><td class="num">₹${inr(rc)}</td><td class="num">₹${inr(ic+rc)}</td><td class="num">${p(ic,ir)}</td><td class="num">${p(rc,rr)}</td><td class="num"><b>${p(ic+rc,ir+rr)}</b></td>`;
+  const del=k=>ROLE==='Admin'?`<td><button type="button" class="xdel" data-bkdel="${esc(k)}" title="Delete this row">✕</button></td>`:'<td></td>';
+  const qs=[...new Set(ms.map(m=>m.qtr))];
+  for(const q of qs){const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q),s={ir:0,rr:0,ic:0,rc:0};
+    for(const m of mm){bkX.push([q,m.label,m.ingRev,m.redRev,m.ingRev+m.redRev,m.ingCN,m.redCN,m.ingCN+m.redCN,pp(m.ingCN,m.ingRev),pp(m.redCN,m.redRev),pp(m.ingCN+m.redCN,m.ingRev+m.redRev)]);lines.push(row('',q,m.label,m.ingRev,m.redRev,m.ingCN,m.redCN,(m.ingCNDates||m.redCNDates)?`<small class="muted cnd">CN: ${esc([m.ingCNDates&&'I '+m.ingCNDates,m.redCNDates&&'R '+m.redCNDates].filter(Boolean).join(' · '))}</small>`:'')+del(m.key)+'</tr>');s.ir+=m.ingRev;s.rr+=m.redRev;s.ic+=m.ingCN;s.rc+=m.redCN}
+    if(r&&(r.ingCN||r.redCN)){lines.push(`<tr class="reb"><td>${esc(q)}</td><td><b>${esc(r.label)}</b>${r.achievement!=null?`<small class="muted cnd">Achievement ${r.achievement}%</small>`:''}</td><td></td><td></td><td></td><td class="num">₹${inr(r.ingCN)}</td><td class="num">₹${inr(r.redCN)}</td><td class="num">₹${inr(r.ingCN+r.redCN)}</td><td></td><td></td><td></td>${del(r.key)}</tr>`);s.ic+=r.ingCN;s.rc+=r.redCN;bkX.push([q,r.label,'','','',r.ingCN,r.redCN,r.ingCN+r.redCN,'','',''])}
+    lines.push(row('qt',q,q+' Total',s.ir,s.rr,s.ic,s.rc)+'<td></td></tr>');bkX.push([q,q+' Total',s.ir,s.rr,s.ir+s.rr,s.ic,s.rc,s.ic+s.rc,pp(s.ic,s.ir),pp(s.rc,s.rr),pp(s.ic+s.rc,s.ir+s.rr)]);for(const k in tot)tot[k]+=s[k]}
+  if(qs.length){lines.push(row('gt','','Grand Total',tot.ir,tot.rr,tot.ic,tot.rc)+'<td></td></tr>');bkX.push(['','Grand Total',tot.ir,tot.rr,tot.ir+tot.rr,tot.ic,tot.rc,tot.ic+tot.rc,pp(tot.ic,tot.ir),pp(tot.rc,tot.rr),pp(tot.ic+tot.rc,tot.ir+tot.rr)])}
+  $('bkWorkT').innerHTML=qs.length?`<thead><tr><th>Apple Qtr</th><th>Month</th><th class="num">Ingram revenue</th><th class="num">Redington revenue</th><th class="num">Total revenue</th><th class="num">Ingram CN</th><th class="num">Redington CN</th><th class="num">Total CN</th><th class="num">Ingram %</th><th class="num">Redington %</th><th class="num">Total %</th><th></th></tr></thead><tbody>${lines.join('')}</tbody>`:'<tbody><tr><td class="empty">No backend data yet — upload the files above.</td></tr></tbody>';
+  $('bkWCap').textContent=ms.length?`${ms.length} months · ${ms[0].label} to ${ms.at(-1).label} · revenue excludes Demo and Apple Protect`:'';
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bkdel]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete?';setTimeout(()=>{b.dataset.armed='';b.textContent='✕'},3000);return}
+  try{await call({action:'bkDelete',key:b.dataset.bkdel});say('Row deleted.');await refresh(true)}catch(err){say('Delete failed: '+err.message,true)}});
+$('bkExport').addEventListener('click',async()=>{
+  if(!window.XLSX){say('Excel library did not load.',true);return}
+  if(!bkX.length){say('Nothing to export.',true);return}
+  const rows=[['Apple Qtr','Month','Ingram Revenue','Redington Revenue','Total Revenue','Ingram CN','Redington CN','Total CN','Ingram CN %','Redington CN %','Total Backend %'],...bkX];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Backend Working');
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  try{await dl.save({filename:'Backend_CN_Working_'+new Date().toISOString().slice(0,10)+'.xlsx',data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}catch(err){say('Download failed',true)}
+});
+
+/* ---------- dashboard ---------- */
+const bkSlab=a=>{if(a==null||!isFinite(a))return null;for(const [min,r] of BK_SLABS)if(a>=min)return r;return 0};
+let bkQ=[];
+function bkDashboard(){
+  const R=bkRows(),allM=R.filter(r=>r.kind==='month').sort((a,b)=>a.start.localeCompare(b.start));
+  const fys=[...new Set(allM.map(m=>"FY"+m.qtr.slice(-2)))];
+  const sel=$('bkFy'),cur=sel.value;sel.innerHTML='<option value="">All years</option>'+fys.map(f=>`<option${f===cur?' selected':''}>${f}</option>`).join('');
+  const fy=sel.value,ms=allM.filter(m=>!fy||'FY'+m.qtr.slice(-2)===fy),rb=R.filter(r=>r.kind==='qrebate'&&(!fy||'FY'+r.qtr.slice(-2)===fy));
+  const rev=ms.reduce((s,m)=>s+m.ingRev+m.redRev,0),cnM=ms.reduce((s,m)=>s+m.ingCN+m.redCN,0),cnR=rb.reduce((s,r)=>s+r.ingCN+r.redCN,0),cn=cnM+cnR;
+  const fixed=ms.filter(m=>m.start>=BK_FIXED_FROM);
+  const due=fixed.reduce((s,m)=>s+Math.max(0,(m.ingRev*BK_FIXED-m.ingCN))+Math.max(0,(m.redRev*BK_FIXED-m.redCN)),0);
+  const last=[...ms].reverse().find(m=>m.ingCN+m.redCN>0);
+  $('bkRev').textContent='₹'+short(rev);$('bkRevS').textContent=`${ms.length} months`;
+  $('bkCn').textContent='₹'+short(cn);$('bkCnS').textContent=cnR?`₹${short(cnR)} rebate`:`${ms.filter(m=>m.ingCN+m.redCN>0).length} months`;
+  $('bkPct').textContent=rev?(cn/rev*100).toFixed(2)+'%':'–';$('bkPctS').textContent=last?`${last.label}: ${((last.ingCN+last.redCN)/(last.ingRev+last.redRev)*100).toFixed(2)}%`:'–';
+  $('bkDue').textContent='₹'+short(due);$('bkDueS').textContent=`${fixed.filter(m=>m.ingRev*BK_FIXED-m.ingCN>1||m.redRev*BK_FIXED-m.redCN>1).length} month-disti`;
+  spark('bkSpRev',ms.map(m=>m.ingRev+m.redRev));spark('bkSpCn',ms.map(m=>m.ingCN+m.redCN));
+  spark('bkSpPct',ms.map(m=>{const r=m.ingRev+m.redRev;return r?(m.ingCN+m.redCN)/r:0}));spark('bkSpDue',fixed.map(m=>Math.max(0,m.ingRev*BK_FIXED-m.ingCN)+Math.max(0,m.redRev*BK_FIXED-m.redCN)));
+  bkQ=ms.map(m=>({l:m.label,q:m.qtr,ir:m.ingRev,rr:m.redRev,ic:m.ingCN,rc:m.redCN,
+    t:m.ingRev+m.redRev?(m.ingCN+m.redCN)/(m.ingRev+m.redRev):null,i:m.ingRev?m.ingCN/m.ingRev:null,r:m.redRev?m.redCN/m.redRev:null}));
+  bkDraw();
+  // disti comparison
+  const D=[['Ingram','ingRev','ingCN','#3b82f6'],['Redington','redRev','redCN','#f59e0b']].map(([n,rk,ck,c])=>{const r=ms.reduce((s,m)=>s+m[rk],0),x=ms.reduce((s,m)=>s+m[ck],0)+rb.reduce((s,q)=>s+q[ck],0);return{n,r,x,c}});
+  const tr=D.reduce((s,d)=>s+d.r,0)||1;
+  $('bkDisti').innerHTML=D.map(d=>`<div class="bkd"><div class="bkdh"><span><i style="background:${d.c}"></i><b>${d.n}</b></span><em>${d.r?(d.x/d.r*100).toFixed(2):'0.00'}%</em></div>
+    <div class="bkdg"><div><small>Revenue</small><b>₹${short(d.r)}</b><span>${pct(d.r/tr)} share</span></div><div><small>Backend CN</small><b>₹${short(d.x)}</b><span>${d.r?'1.6% = ₹'+short(d.r*BK_FIXED):''}</span></div></div>
+    <div class="stackbar" style="height:8px"><i style="width:${Math.min(100,d.r?d.x/d.r/0.022*100:0)}%;background:${d.c}"></i></div></div>`).join('')+'<p class="note" style="margin:6px 2px 0">Bar fills at 2.2% (1.6% fixed + 0.6% max rebate).</p>';
+  // expected vs received
+  const er=[];for(const m of fixed)for(const [n,rk,ck] of [['Ingram','ingRev','ingCN'],['Redington','redRev','redCN']]){if(!m[rk])continue;const ex=m[rk]*BK_FIXED,gap=ex-m[ck];
+    er.push(`<tr><td><b>${esc(m.label)}</b></td><td>${n}</td><td class="num">₹${inr(m[rk])}</td><td class="num">₹${inr(ex)}</td><td class="num">${m[ck]?'₹'+inr(m[ck]):'<span class="muted">—</span>'}</td><td class="num">${m[ck]?((m[ck]/m[rk])*100).toFixed(2)+'%':''}</td>
+      <td>${!m[ck]?'<span class="tag open">Pending</span>':gap>Math.max(1,ex*0.01)?`<span class="tag warn">Short ₹${short(gap)}</span>`:'<span class="tag">Received</span>'}</td></tr>`)}
+  $('bkExpT').innerHTML=er.length?`<thead><tr><th>Month</th><th>Disti</th><th class="num">Revenue</th><th class="num">Expected 1.6%</th><th class="num">Received</th><th class="num">%</th><th>Status</th></tr></thead><tbody>${er.reverse().join('')}</tbody>`:'<tbody><tr><td class="empty">No months from Q3\'26 onwards yet.</td></tr></tbody>';
+  // quarterly rebate
+  const qs=[...new Set(fixed.map(m=>m.qtr))];
+  $('bkRebT').innerHTML=qs.length?`<thead><tr><th>Quarter</th><th class="num">Revenue</th><th>Achievement %</th><th class="num">Slab</th><th class="num">Expected rebate</th><th class="num">Received</th><th>Status</th></tr></thead><tbody>`+qs.map(q=>{
+    const qr=fixed.filter(m=>m.qtr===q).reduce((s,m)=>s+m.ingRev+m.redRev,0),r=R.find(x=>x.kind==='qrebate'&&x.qtr===q),ach=r?.achievement,rate=bkSlab(ach),exp=rate==null?null:qr*rate,got=r?r.ingCN+r.redCN:0;
+    const inp=ROLE==='Viewer'?`<span>${ach!=null?ach+'%':'—'}</span>`:`<input class="achin" type="number" step="0.1" min="0" max="200" placeholder="e.g. 95" value="${ach!=null?ach:''}" data-ach="${esc(q)}" aria-label="Achievement % for ${esc(q)}">`;
+    const st=exp==null?'<span class="muted">Enter achievement</span>':exp===0?'<span class="muted">Below 80% · no rebate</span>':!got?'<span class="tag open">Pending</span>':got+Math.max(1,exp*0.01)<exp?`<span class="tag warn">Short ₹${short(exp-got)}</span>`:'<span class="tag">Received</span>';
+    return`<tr><td><b>${esc(q)}</b></td><td class="num">₹${short(qr)}</td><td>${inp}</td><td class="num">${rate==null?'—':(rate*100).toFixed(1)+'%'}</td><td class="num">${exp==null?'—':'₹'+inr(exp)}</td><td class="num">${got?'₹'+inr(got):'<span class="muted">—</span>'}</td><td>${st}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="empty">Quarterly rebate starts from Q3\'26.</td></tr></tbody>';
+  $('bkSlabTxt').textContent='Slabs: below 80% → 0% · 80–90% → 0.3% · 90–100% → 0.4% · 100–108% → 0.4% (assumed) · 108%+ → 0.6% of the quarter\'s revenue.';
+}
+document.addEventListener('change',async e=>{const i=e.target.closest('input[data-ach]');if(!i)return;
+  const q=i.dataset.ach,v=i.value.trim();const m=bkRows().find(r=>r.kind==='month'&&r.qtr===q);
+  try{await call({action:'bkUpsert',items:[{key:q+'-REB',data:{kind:'qrebate',label:q+' quarterly rebate',qtr:q,start:m?m.start:'',achievement:v}}]});say(`${q} achievement saved.`);await refresh(true)}
+  catch(err){say('Save failed: '+err.message,true)}});
+$('bkFy').addEventListener('change',bkDashboard);
+
+/* backend % chart */
+const bkSvg=$('bkSvg');
+function bkDraw(){
+  const W=bkSvg.clientWidth,H=bkSvg.clientHeight;if(!W||!H)return;
+  if(!bkQ.length){bkSvg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No backend data yet</text>`;return}
+  const small=W<520,padL=small?40:50,padR=12,padB=30,padT=20,cw=W-padL-padR,chH=H-padB-padT,n=bkQ.length,gw=cw/n;
+  const mx=Math.max(0.025,...bkQ.flatMap(r=>[r.t,r.i,r.r]).filter(v=>v!=null))*1.1,X=i=>padL+gw*i+gw/2,Y=v=>padT+chH-chH*v/mx;
+  let s='';for(let i=0;i<=4;i++){const v=mx/4*i;s+=`<line class="gl" x1="${padL}" x2="${W-padR}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${padL-6}" y="${Y(v)+4}" text-anchor="end">${(v*100).toFixed(1)}%</text>`}
+  s+=`<line x1="${padL}" x2="${W-padR}" y1="${Y(BK_FIXED)}" y2="${Y(BK_FIXED)}" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${W-padR}" y="${Y(BK_FIXED)-6}" text-anchor="end" style="fill:#22c55e;font-weight:600">1.6%</text>`;
+  const bw=Math.max(4,Math.min(26,gw*.45));
+  bkQ.forEach((r,i)=>{if(r.t!=null)s+=`<rect x="${X(i)-bw/2}" y="${Y(r.t)}" width="${bw}" height="${Y(0)-Y(r.t)}" rx="4" fill="#7c3aed" opacity=".22"/>`});
+  const line=(k,c,w)=>{let d='',st=false;bkQ.forEach((r,i)=>{if(r[k]==null){st=false;return}d+=`${st?'L':'M'}${X(i)},${Y(r[k])}`;st=true});return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`+bkQ.map((r,i)=>r[k]==null?'':`<circle cx="${X(i)}" cy="${Y(r[k])}" r="3.5" fill="${c}"/>`).join('')};
+  s+=line('i','#3b82f6',2)+line('r','#f59e0b',2)+line('t','#7c3aed',2.8);
+  const every=Math.ceil(n/(W/(small?44:62)));
+  bkQ.forEach((r,i)=>{if(i%every===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(r.l.replace('-20',"'"))}</text>`;s+=`<rect class="hit" x="${padL+gw*i}" y="${padT}" width="${gw}" height="${chH}" data-bki="${i}"/>`});
+  bkSvg.innerHTML=s;
+}
+new ResizeObserver(bkDraw).observe(bkSvg);
+bkSvg.addEventListener('mousemove',e=>{const h=e.target.closest('rect.hit'),tip=$('bkTip');if(!h){tip.hidden=true;return}const r=bkQ[+h.dataset.bki];if(!r){tip.hidden=true;return}
+  const f=v=>v==null?'—':(v*100).toFixed(2)+'%';
+  tip.innerHTML=`<h4>${esc(r.l)}<span>${esc(r.q)}</span></h4><div class="r"><span><i style="background:#7c3aed"></i>Total</span><b>${f(r.t)}</b></div><div class="r"><span><i style="background:#3b82f6"></i>Ingram</span><b>${f(r.i)}</b></div><div class="r"><span><i style="background:#f59e0b"></i>Redington</span><b>${f(r.r)}</b></div>
+    <div class="pb"><div class="pt">Amounts</div><div class="r"><span>Revenue</span><b>₹${short(r.ir+r.rr)}</b></div><div class="r"><span>Backend CN</span><b>₹${short(r.ic+r.rc)}</b></div><div class="r"><span>Expected 1.6%</span><b>₹${short((r.ir+r.rr)*BK_FIXED)}</b></div></div>`;
+  tip.hidden=false;const b=bkSvg.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=e.clientX-b.left+16;if(x+tw>b.width)x=e.clientX-b.left-tw-16;tip.style.left=x+'px';tip.style.top=Math.max(0,Math.min(e.clientY-b.top-th/2,b.height-th))+'px'});
+bkSvg.addEventListener('mouseleave',()=>{$('bkTip').hidden=true});
+function renderBk(){bkWorking();bkDashboard();if(Object.keys(bkPend.files).length)bkReview()}
+$('gBK').addEventListener('click',()=>{const s=$('gBKsub'),o=s.hidden;s.hidden=!o;$('gBK').setAttribute('aria-expanded',String(o))});
+
 function clearF(){['fDisti','fQtr','fVia','fSt'].forEach(id=>$(id).value='');$('fQ').value='';render()}
 document.addEventListener('click',e=>{
   if(e.target.closest('#bClearF')){clearF();return}
@@ -810,7 +1133,13 @@ document.addEventListener('click',e=>{
   if(c.dataset.go&&s.value)location.hash='#'+c.dataset.go;
 });
 /* routing */
-function route(){const deal=location.hash==='#deals';$('vDash').hidden=deal;$('vDeals').hidden=!deal;$('tDash').className=deal?'':'on';$('tDeals').className=deal?'on':''}
+function route(){
+  const h=location.hash,v=h==='#deals'?'deals':h==='#bk-dashboard'?'bkd':h==='#bk-working'?'bkw':'dash';
+  $('vDash').hidden=v!=='dash';$('vDeals').hidden=v!=='deals';$('vBkDash').hidden=v!=='bkd';$('vBkWork').hidden=v!=='bkw';
+  $('tDash').className=v==='dash'?'on':'';$('tDeals').className=v==='deals'?'on':'';$('tBkDash').className=v==='bkd'?'on':'';$('tBkWork').className=v==='bkw'?'on':'';
+  document.querySelector('.filters').hidden=v==='bkd'||v==='bkw';
+  if(v==='bkd')requestAnimationFrame(bkDraw);
+}
 window.addEventListener('hashchange',route);route();
 ['fDisti','fQtr','fVia','fSt'].forEach(id=>$(id).addEventListener('change',render));$('fQ').addEventListener('input',render);
 
@@ -1063,7 +1392,7 @@ async function refresh(quiet){
     if(!j.ok&&j.error==='AUTH'){endSession('Session expired — please sign in again.');return}
     if(!j.ok)throw{message:j.error};
     if(j.user){SES.user=j.user;saveSes();applyUser()}
-    if(!busy){deals=j.deals.filter(d=>d.id).map(d=>({...d,billingFiles:pj(d.billingFiles),cnFiles:pj(d.cnFiles),billing:num(d.billing),cn:num(d.cn),created:+d.created||0,updated:+d.updated||0}));render()}
+    if(!busy){deals=j.deals.filter(d=>d.id).map(d=>({...d,billingFiles:pj(d.billingFiles),cnFiles:pj(d.cnFiles),billing:num(d.billing),cn:num(d.cn),created:+d.created||0,updated:+d.updated||0}));render();bk=Array.isArray(j.backend)?j.backend.filter(r=>r.key):[];renderBk()}
     $('sync').textContent=`${deals.length} deals · Google Sheet · refreshed ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`;
   }catch(err){$('sync').textContent='Could not load from Google Sheet: '+(err?.message||'check URL / password / internet')}
 }
@@ -1132,7 +1461,7 @@ $('bClr').addEventListener('click',()=>$('clrConf').className='conf on');
 $('bClrNo').addEventListener('click',()=>$('clrConf').className='conf');
 $('bClrYes').addEventListener('click',async()=>{$('clrConf').className='conf';try{busy=true;await call({action:'clear'});deals=[];render();say('All deals deleted.')}catch(err){say('Delete failed: '+err.message,true)}finally{busy=false}});
 
-render();
+render();renderBk();
 applyUser();
 if(!connected()){$('sync').textContent='Not connected — open Connection settings.';showLogin();openConn()}
 else if(!loggedIn())showLogin();else refresh();
