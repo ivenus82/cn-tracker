@@ -227,7 +227,16 @@ button:disabled{opacity:.45;cursor:default}
 .vr .vv{text-align:right;white-space:nowrap}.vr .vv b{display:block;font-weight:700}
 .vr .vv em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--vio);background:var(--vioS);padding:1px 8px;border-radius:6px}
 .vr.act{background:var(--vioS);box-shadow:none!important}
-.gauge{display:grid;place-items:center;margin:2px 0 12px}.gauge svg{width:min(240px,100%);height:auto}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center;margin:2px 0 12px}
+.gauge{display:grid;place-items:center}.gauge svg{width:100%;max-width:220px;height:auto}
+.gdl{display:flex;flex-direction:column;gap:8px}
+.gd{background:var(--soft);border:1px solid transparent;border-radius:12px;padding:9px 11px}
+.gd:hover{border-color:color-mix(in srgb,var(--vio) 45%,transparent)}
+.gdh{display:flex;justify-content:space-between;gap:8px;font-size:13px}.gdh b{font-weight:700}.gdh span{color:var(--mut);font-size:11.5px;white-space:nowrap}
+.gd .stackbar{height:7px;margin-top:6px}
+.gdm{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:var(--mut);margin-top:6px}
+.gdm i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+@media(max-width:1300px) and (min-width:1101px){.gwrap{grid-template-columns:1fr}}
 .dc .hd{display:flex;justify-content:space-between;gap:8px;font-weight:600}
 .dc .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
 .dc .meta b{color:var(--red);font-weight:600}
@@ -435,7 +444,7 @@ pre,.scroll{overflow-x:auto}
       <div class="card"><h2>Disti Recovery</h2><p class="cap">How much of the negotiated amount has come back · click to filter</p><div class="dl" id="byD"></div></div>
       <div class="card"><h2>By Discount Via</h2><p class="cap">Share of negotiated amount · click to filter</p><div id="byV"></div></div>
       <div class="card"><h2>Deal Status</h2><p class="cap">Open vs closed · click to filter</p>
-        <div class="gauge" id="stGauge"></div>
+        <div class="gwrap"><div class="gauge" id="stGauge"></div><div class="gdl" id="stDisti"></div></div>
         <div class="status" id="stBox"></div></div>
     </div>
     <div class="gridR">
@@ -762,9 +771,15 @@ function render(){
   $('recent').innerHTML=recent(L);
   $('byD').innerHTML=distiCards(filtered('fDisti'));$('byV').innerHTML=viaCard(filtered('fVia'));
   $('stGauge').innerHTML=gauge(closed,L.length);
+  {const g={};for(const d of L){const k=d.disti||'(blank)';(g[k]??={o:0,c:0,p:0});if(d.status==='Open'){g[k].o++;g[k].p+=pending(d)}else g[k].c++}
+   const ks=Object.keys(g).sort((a,b)=>(g[b].o+g[b].c)-(g[a].o+g[a].c));
+   $('stDisti').innerHTML=ks.map(k=>{const r=g[k],t=r.o+r.c||1;return`<div class="gd"${k!=='(blank)'?` data-f="fDisti" data-v="${esc(k)}"`:''}>
+     <div class="gdh"><b>${esc(k)}</b><span>${pct(r.c/t)} closed</span></div>
+     <div class="stackbar"><i style="width:${r.c/t*100}%;background:#22c55e"></i><i style="width:${r.o/t*100}%;background:#ec4899"></i></div>
+     <div class="gdm"><span><i style="background:#ec4899"></i>${r.o} open${r.p?` · <b class="pendv">₹${short(r.p)}</b>`:''}</span><span><i style="background:#22c55e"></i>${r.c} closed</span></div></div>`}).join('')||'<div class="empty">No deals.</div>';}
   $('stBox').innerHTML=`<div class="sbox" data-f="fSt" data-v="Open"><div class="l"><i style="background:#ec4899"></i>Open</div><div class="n" style="color:#ec4899">${open.length}</div><div class="l">₹${short(pen)} pending</div></div>
     <div class="sbox" data-f="fSt" data-v="Closed"><div class="l"><i style="background:#22c55e"></i>Closed</div><div class="n" style="color:#22c55e">${closed}</div><div class="l">₹${short(rec)} received</div></div>`;
-  for(const el of document.querySelectorAll('[data-f]')){if(el.tagName==='circle'||el.tagName==='rect')continue;const sv=$(el.dataset.f).value;el.classList.toggle('act',sv===el.dataset.v);if(el.matches('.dc,.lr,.vr,.dleg>div,.vbar i'))el.style.opacity=sv&&sv!==el.dataset.v?'.45':''}
+  for(const el of document.querySelectorAll('[data-f]')){if(el.tagName==='circle'||el.tagName==='rect')continue;const sv=$(el.dataset.f).value;el.classList.toggle('act',sv===el.dataset.v);if(el.matches('.dc,.lr,.vr,.gd,.dleg>div,.vbar i'))el.style.opacity=sv&&sv!==el.dataset.v?'.45':''}
   $('bClearF').hidden=!(['fDisti','fQtr','fVia','fSt'].some(id=>$(id).value)||$('fQ').value);
   const op=[...open].sort((a,b)=>pending(b)-pending(a));
   $('openCap').textContent=`${op.length} open deal${op.length===1?'':'s'} · highest pending first · scroll to see all`;
