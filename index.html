@@ -227,16 +227,24 @@ button:disabled{opacity:.45;cursor:default}
 .vr .vv{text-align:right;white-space:nowrap}.vr .vv b{display:block;font-weight:700}
 .vr .vv em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--vio);background:var(--vioS);padding:1px 8px;border-radius:6px}
 .vr.act{background:var(--vioS);box-shadow:none!important}
-.gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center;margin:2px 0 12px}
-.gauge{display:grid;place-items:center}.gauge svg{width:100%;max-width:220px;height:auto}
-.gdl{display:flex;flex-direction:column;gap:8px}
-.gd{background:var(--soft);border:1px solid transparent;border-radius:12px;padding:9px 11px}
-.gd:hover{border-color:color-mix(in srgb,var(--vio) 45%,transparent)}
-.gdh{display:flex;justify-content:space-between;gap:8px;font-size:13px}.gdh b{font-weight:700}.gdh span{color:var(--mut);font-size:11.5px;white-space:nowrap}
-.gd .stackbar{height:7px;margin-top:6px}
-.gdm{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:var(--mut);margin-top:6px}
-.gdm i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
-@media(max-width:1300px) and (min-width:1101px){.gwrap{grid-template-columns:1fr}}
+.sttop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 14px}
+.gauge{display:grid;place-items:center}.gauge svg{width:100%;max-width:230px;height:auto}
+.stleg{display:flex;flex-direction:column;gap:8px}
+.sl{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid transparent}
+.sl i{width:8px;height:8px;border-radius:50%}
+.sl span{font-size:12.5px;color:var(--mut)}
+.sl b{font-size:22px;font-weight:700;line-height:1;grid-row:1/3;grid-column:3}
+.sl em{grid-column:1/3;font-style:normal;font-size:11.5px;color:var(--mut)}
+.sl:hover{border-color:color-mix(in srgb,var(--vio) 45%,transparent)}
+.sl.act{background:var(--vioS)}
+.stt{width:100%;border-collapse:collapse;font-size:13px}
+.stt th{background:none;font-size:11.5px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.stt td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.stt tbody tr:last-child td{border-bottom:0}
+.stt tbody tr[data-f]{cursor:pointer}.stt tbody tr[data-f]:hover td{background:var(--soft)}
+.stt tbody tr.act td{background:var(--vioS)}
+.pc{display:flex;align-items:center;gap:8px;min-width:90px}.pc .stackbar{flex:1;margin:0;height:7px}.pc span{font-size:11.5px;font-weight:600;color:var(--mut);width:36px;text-align:right}
+@media(max-width:1300px) and (min-width:1101px){.sttop{grid-template-columns:1fr}}
 .dc .hd{display:flex;justify-content:space-between;gap:8px;font-weight:600}
 .dc .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
 .dc .meta b{color:var(--red);font-weight:600}
@@ -444,8 +452,8 @@ pre,.scroll{overflow-x:auto}
       <div class="card"><h2>Disti Recovery</h2><p class="cap">How much of the negotiated amount has come back · click to filter</p><div class="dl" id="byD"></div></div>
       <div class="card"><h2>By Discount Via</h2><p class="cap">Share of negotiated amount · click to filter</p><div id="byV"></div></div>
       <div class="card"><h2>Deal Status</h2><p class="cap">Open vs closed · click to filter</p>
-        <div class="gwrap"><div class="gauge" id="stGauge"></div><div class="gdl" id="stDisti"></div></div>
-        <div class="status" id="stBox"></div></div>
+        <div class="sttop"><div class="gauge" id="stGauge"></div><div class="stleg" id="stBox"></div></div>
+        <table class="stt"><thead><tr><th>Disti</th><th class="num">Open</th><th class="num">Closed</th><th class="num">Pending</th><th>Closed %</th></tr></thead><tbody id="stDisti"></tbody></table></div>
     </div>
     <div class="gridR">
       <div class="card">
@@ -771,15 +779,15 @@ function render(){
   $('recent').innerHTML=recent(L);
   $('byD').innerHTML=distiCards(filtered('fDisti'));$('byV').innerHTML=viaCard(filtered('fVia'));
   $('stGauge').innerHTML=gauge(closed,L.length);
+  $('stBox').innerHTML=`<div class="sl" data-f="fSt" data-v="Open"><i style="background:#ec4899"></i><span>Open</span><b style="color:#ec4899">${open.length}</b><em>₹${short(pen)} pending</em></div>
+    <div class="sl" data-f="fSt" data-v="Closed"><i style="background:#22c55e"></i><span>Closed</span><b style="color:#22c55e">${closed}</b><em>₹${short(rec)} received</em></div>`;
   {const g={};for(const d of L){const k=d.disti||'(blank)';(g[k]??={o:0,c:0,p:0});if(d.status==='Open'){g[k].o++;g[k].p+=pending(d)}else g[k].c++}
-   const ks=Object.keys(g).sort((a,b)=>(g[b].o+g[b].c)-(g[a].o+g[a].c));
-   $('stDisti').innerHTML=ks.map(k=>{const r=g[k],t=r.o+r.c||1;return`<div class="gd"${k!=='(blank)'?` data-f="fDisti" data-v="${esc(k)}"`:''}>
-     <div class="gdh"><b>${esc(k)}</b><span>${pct(r.c/t)} closed</span></div>
-     <div class="stackbar"><i style="width:${r.c/t*100}%;background:#22c55e"></i><i style="width:${r.o/t*100}%;background:#ec4899"></i></div>
-     <div class="gdm"><span><i style="background:#ec4899"></i>${r.o} open${r.p?` · <b class="pendv">₹${short(r.p)}</b>`:''}</span><span><i style="background:#22c55e"></i>${r.c} closed</span></div></div>`}).join('')||'<div class="empty">No deals.</div>';}
-  $('stBox').innerHTML=`<div class="sbox" data-f="fSt" data-v="Open"><div class="l"><i style="background:#ec4899"></i>Open</div><div class="n" style="color:#ec4899">${open.length}</div><div class="l">₹${short(pen)} pending</div></div>
-    <div class="sbox" data-f="fSt" data-v="Closed"><div class="l"><i style="background:#22c55e"></i>Closed</div><div class="n" style="color:#22c55e">${closed}</div><div class="l">₹${short(rec)} received</div></div>`;
-  for(const el of document.querySelectorAll('[data-f]')){if(el.tagName==='circle'||el.tagName==='rect')continue;const sv=$(el.dataset.f).value;el.classList.toggle('act',sv===el.dataset.v);if(el.matches('.dc,.lr,.vr,.gd,.dleg>div,.vbar i'))el.style.opacity=sv&&sv!==el.dataset.v?'.45':''}
+   const ks=Object.keys(g).sort((a,b)=>g[b].p-g[a].p||(g[b].o+g[b].c)-(g[a].o+g[a].c));
+   $('stDisti').innerHTML=ks.map(k=>{const r=g[k],t=r.o+r.c||1,f=r.c/t;return`<tr${k!=='(blank)'?` data-f="fDisti" data-v="${esc(k)}"`:''}><td><b>${esc(k)}</b></td>
+     <td class="num" style="color:${r.o?'#ec4899':'var(--mut)'}">${r.o}</td><td class="num">${r.c}</td>
+     <td class="num">${r.p?`<span class="pendv">₹${short(r.p)}</span>`:'<span class="muted">—</span>'}</td>
+     <td><div class="pc"><div class="stackbar"><i style="width:${f*100}%;background:#22c55e"></i><i style="width:${(1-f)*100}%;background:#ec4899"></i></div><span>${pct(f)}</span></div></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No deals.</td></tr>';}
+  for(const el of document.querySelectorAll('[data-f]')){if(el.tagName==='circle'||el.tagName==='rect')continue;const sv=$(el.dataset.f).value;el.classList.toggle('act',sv===el.dataset.v);if(el.matches('.dc,.lr,.vr,.dleg>div,.vbar i,.stt tr'))el.style.opacity=sv&&sv!==el.dataset.v?'.45':''}
   $('bClearF').hidden=!(['fDisti','fQtr','fVia','fSt'].some(id=>$(id).value)||$('fQ').value);
   const op=[...open].sort((a,b)=>pending(b)-pending(a));
   $('openCap').textContent=`${op.length} open deal${op.length===1?'':'s'} · highest pending first · scroll to see all`;
