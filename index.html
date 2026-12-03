@@ -223,7 +223,7 @@ button:disabled{opacity:.45;cursor:default}
 .vr:hover{background:var(--soft)}
 .vr .vd{width:12px;height:12px;border-radius:4px;flex:none}
 .vr .vm{flex:1;min-width:0}.vr .vm b{display:block;font-weight:600;font-size:14px}
-.vr .vm small{font-size:12px;color:var(--mut)}
+.vr .vm small{display:block;font-size:12px;color:var(--mut);line-height:1.5}
 .vr .vv{text-align:right;white-space:nowrap}.vr .vv b{display:block;font-weight:700}
 .vr .vv em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--vio);background:var(--vioS);padding:1px 8px;border-radius:6px}
 .vr.act{background:var(--vioS);box-shadow:none!important}
@@ -608,7 +608,7 @@ function viaCard(list){
   const bar=`<div class="vbar">${ks.map((k,i)=>`<i style="width:${g[k].neg/tot*100}%;background:${VPAL[i%VPAL.length]}"${k!=='(blank)'?` data-f="fVia" data-v="${esc(k)}"`:''} title="${esc(k)} · ${pct(g[k].neg/tot)}"></i>`).join('')}</div>`;
   return bar+ks.map((k,i)=>{const r=g[k];return`<div class="vr"${k!=='(blank)'?` data-f="fVia" data-v="${esc(k)}"`:''}>
     <span class="vd" style="background:${VPAL[i%VPAL.length]}"></span>
-    <div class="vm"><b>${esc(k)}</b><small>${r.c} deal${r.c>1?'s':''} · ${r.pen?`<span class="pendv">₹${short(r.pen)} pending</span>`:'<span class="gainv">fully received</span>'}</small></div>
+    <div class="vm"><b>${esc(k)}</b><small>${r.pen?`<span class="pendv">₹${short(r.pen)} pending</span>`:'<span class="gainv">Fully received</span>'}</small><small>${r.c} deal${r.c>1?'s':''}</small></div>
     <div class="vv"><b>₹${short(r.neg)}</b><em>${pct(r.neg/tot)}</em></div></div>`}).join('');
 }
 function gauge(closed,total){
