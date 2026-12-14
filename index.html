@@ -1067,6 +1067,7 @@ function bkWorking(){
       for(const m of mm){s.ir+=m.ingRev;s.rr+=m.redRev}
       if(mode==='q'){s.ic=r.ingCN;s.rc=r.redCN;row('',q,q+' Quarterly CN',s,r.key?`<small class="muted cnd">${esc([r.ingCNDates&&'I '+r.ingCNDates,r.redCNDates&&'R '+r.redCNDates].filter(Boolean).join(' · ')||'')}</small>`:'',r.key?del(r.key):'<td></td>')}
       else{
+        if(mode==='t'){for(const m of mm){s.ic+=m.ingCN;s.rc+=m.redCN}s.ic+=r.ingCN;s.rc+=r.redCN;row('',q,q+' Total',s,`<small class="muted cnd">Backend ₹${short(s.ic+s.rc-r.ingCN-r.redCN)} + Quarterly ₹${short(r.ingCN+r.redCN)}</small>`);for(const k in G)G[k]+=s[k];continue}
         for(const m of mm){row('',q,m.label,{ir:m.ingRev,rr:m.redRev,ic:m.ingCN,rc:m.redCN},cnd(m),mode==='m'?del(m.key):'<td></td>');s.ic+=m.ingCN;s.rc+=m.redCN}
         if(mode==='t'&&(r.ingCN||r.redCN)){row('reb',q,q+' Quarterly CN',{ir:0,rr:0,ic:r.ingCN,rc:r.redCN},'','<td></td>',true);s.ic+=r.ingCN;s.rc+=r.redCN}
         row('qt',q,q+' Total',s);
@@ -1074,7 +1075,7 @@ function bkWorking(){
       for(const k in G)G[k]+=s[k];
     }
     if(qs.length)row('gt','','Grand Total',G);
-    return{html:qs.length?head(mode==='q'?'Quarter':'Month',mode==='q'?'Qtr CN':'CN')+`<tbody>${L.join('')}</tbody>`:'<tbody><tr><td class="empty">No backend data yet — upload the files above.</td></tr></tbody>',X};
+    return{html:qs.length?head(mode==='m'?'Month':'Quarter',mode==='q'?'Qtr CN':'CN')+`<tbody>${L.join('')}</tbody>`:'<tbody><tr><td class="empty">No backend data yet — upload the files above.</td></tr></tbody>',X};
   }
   bkX={};for(const [mode,id] of [['m','bkWorkM'],['q','bkWorkQ'],['t','bkWorkT']]){const b=build(mode);$(id).innerHTML=b.html;bkX[mode]=b.X}
   $('bkWCap').textContent=ms.length?`${ms.length} months · ${ms[0].label} to ${ms.at(-1).label} · revenue excludes Demo and Apple Protect`:'';
