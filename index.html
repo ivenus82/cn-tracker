@@ -399,6 +399,21 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
 .bkdg small{display:block;font-size:11.5px;color:var(--mut)}.bkdg b{display:block;font-size:16px}.bkdg span{font-size:11.5px;color:var(--mut)}
 .tag.warn{background:#f59e0b}
 .achin{width:96px;min-height:34px;padding:4px 8px;font-size:13px}
+.bkseg{display:inline-flex;background:var(--soft);border-radius:11px;padding:3px;gap:2px}
+.bkseg button{border:0;background:transparent;min-height:32px;padding:0 14px;font-size:12.5px;border-radius:9px;color:var(--mut);box-shadow:none}
+.bkseg button.on{background:var(--vio);color:#fff}
+.bkq{width:100%}.bkq td,.bkq th{white-space:nowrap}
+.bkq tr.qrow{cursor:pointer}.bkq tr.qrow td{font-size:14px}.bkq tr.qrow:hover td{background:var(--soft)}
+.bkq tr.qrow small{margin-left:8px;color:var(--mut);font-size:11.5px}
+.bkq .car{display:inline-block;width:16px;color:var(--vio);transition:transform .15s}.bkq tr.open .car{transform:rotate(90deg)}
+.bkq tr.open td{background:var(--vioS)}
+.bkq tr.mrow td:first-child{padding-left:38px;font-weight:600}
+.bkq tr.mrow.reb td{background:color-mix(in srgb,#f59e0b 8%,transparent)}
+.bkq tr.dsub td{font-size:12px;color:var(--mut);padding-top:3px;padding-bottom:3px;border-top:0}
+.bkq tr.dsub td:first-child{padding-left:56px}.bkq tr.dsub i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.bkq tr.gt td{background:var(--vioS);font-weight:700;border-top:2px solid color-mix(in srgb,var(--vio) 45%,transparent)}
+.bkq tr.gt+tr.dsub td,.bkq tr.gt+tr.dsub+tr.dsub td{background:var(--vioS)}
+.bkq tr.gt~tr.dsub td:first-child{padding-left:24px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -532,13 +547,9 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
     </div>
     <div class="grid2">
       <div class="card tcard">
-        <div class="ch"><div><h2>Expected vs received</h2><p class="cap" style="margin:0">1.6% of each month's revenue, from Q3'26 · per disti</p></div></div>
-        <div class="scroll sbox-scroll"><table class="stack" id="bkExpT"></table></div>
-      </div>
-      <div class="card tcard">
-        <div class="ch"><div><h2>Quarterly rebate</h2><p class="cap" style="margin:0">Enter target achievement % · slab decides extra rebate on the quarter's revenue</p></div></div>
-        <div class="scroll"><table class="stack" id="bkRebT"></table></div>
-        <div class="foot"><span class="muted" id="bkSlabTxt"></span></div>
+        <div class="ch"><div><h2>Backend working by quarter</h2><p class="cap" style="margin:0" id="bkQCap">Click a quarter to see its months · Ingram + Redington</p></div>
+          <div class="bkseg" role="tablist"><button type="button" data-bkm="m" class="on">Backend CN</button><button type="button" data-bkm="q">Quarterly CN</button><button type="button" data-bkm="t">Total</button></div></div>
+        <div class="scroll"><table class="bkq" id="bkQT"></table></div>
       </div>
     </div>
   </section>
@@ -1057,6 +1068,34 @@ $('bkExport').addEventListener('click',async()=>{
 });
 
 /* ---------- dashboard ---------- */
+let bkQData={ms:[],rb:[]},bkMode='m';const bkOpen=new Set();
+function bkQView(){
+  const {ms,rb}=bkQData,mode=bkMode,P=(c,r)=>r?(c/r*100).toFixed(2)+'%':'–';
+  const qs=[...new Set([...ms.map(m=>m.qtr),...rb.map(r=>r.qtr)])].sort((a,b)=>{const s=q=>(ms.find(m=>m.qtr===q)||rb.find(r=>r.qtr===q)).start||'';return s(a).localeCompare(s(b))});
+  const tr=(cls,lab,ir,rr,ic,rc,attr='')=>`<tr class="${cls}"${attr}><td>${lab}</td><td class="num">${ir+rr?'₹'+inr(ir+rr):''}</td><td class="num">₹${inr(ic+rc)}</td><td class="num">${P(ic+rc,ir+rr)}</td></tr>`;
+  const sub=(ir,rr,ic,rc,showRev=true)=>`<tr class="dsub"><td><i style="background:#3b82f6"></i>Ingram</td><td class="num">${showRev?'₹'+inr(ir):''}</td><td class="num">₹${inr(ic)}</td><td class="num">${P(ic,ir)}</td></tr><tr class="dsub"><td><i style="background:#f59e0b"></i>Redington</td><td class="num">${showRev?'₹'+inr(rr):''}</td><td class="num">₹${inr(rc)}</td><td class="num">${P(rc,rr)}</td></tr>`;
+  const G={ir:0,rr:0,ic:0,rc:0};let body='';
+  for(const q of qs){
+    const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q)||{ingCN:0,redCN:0};
+    const ir=mm.reduce((s,m)=>s+m.ingRev,0),rr=mm.reduce((s,m)=>s+m.redRev,0);
+    const mc=[mm.reduce((s,m)=>s+m.ingCN,0),mm.reduce((s,m)=>s+m.redCN,0)],qc=[r.ingCN,r.redCN];
+    const [ic,rc]=mode==='m'?mc:mode==='q'?qc:[mc[0]+qc[0],mc[1]+qc[1]];
+    const open=bkOpen.has(q);G.ir+=ir;G.rr+=rr;G.ic+=ic;G.rc+=rc;
+    body+=tr('qrow'+(open?' open':''),`<span class="car">▸</span><b>${esc(q)}</b><small>${mm.length} month${mm.length===1?'':'s'}</small>`,ir,rr,ic,rc,` data-bkq="${esc(q)}" tabindex="0" aria-expanded="${open}"`);
+    if(!open)continue;
+    if(mode==='q'){body+=sub(ir,rr,qc[0],qc[1]);continue}
+    for(const m of mm){body+=tr('mrow',esc(m.label),m.ingRev,m.redRev,m.ingCN,m.redCN)+sub(m.ingRev,m.redRev,m.ingCN,m.redCN)}
+    if(mode==='t'){body+=`<tr class="mrow reb"><td>Quarterly CN</td><td class="num"><span class="muted">on ₹${short(ir+rr)}</span></td><td class="num">₹${inr(qc[0]+qc[1])}</td><td class="num">${P(qc[0]+qc[1],ir+rr)}</td></tr>`+sub(ir,rr,qc[0],qc[1],false)}
+  }
+  if(qs.length)body+=tr('gt','<b>Grand Total</b>',G.ir,G.rr,G.ic,G.rc)+sub(G.ir,G.rr,G.ic,G.rc);
+  const cn={m:'Backend CN',q:'Quarterly CN',t:'Total CN'}[mode];
+  $('bkQT').innerHTML=qs.length?`<thead><tr><th>Quarter</th><th class="num">Revenue</th><th class="num">${cn}</th><th class="num">%</th></tr></thead><tbody>${body}</tbody>`:'<tbody><tr><td class="empty">No backend data yet.</td></tr></tbody>';
+  $('bkQCap').textContent={m:'Monthly backend CN · click a quarter to see its months',q:'Quarterly CN (rebate) on the quarter\'s revenue · click to see Ingram and Redington',t:'Monthly + quarterly CN together · click a quarter to see its months'}[mode];
+  document.querySelectorAll('[data-bkm]').forEach(b=>{b.className=b.dataset.bkm===mode?'on':'';b.setAttribute('aria-selected',b.dataset.bkm===mode)});
+}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-bkm]');if(m){bkMode=m.dataset.bkm;bkQView();return}
+  const q=e.target.closest('tr[data-bkq]');if(q){const k=q.dataset.bkq;bkOpen.has(k)?bkOpen.delete(k):bkOpen.add(k);bkQView()}});
+document.addEventListener('keydown',e=>{const q=e.target.closest?.('tr[data-bkq]');if(q&&(e.key==='Enter'||e.key===' ')){e.preventDefault();q.click()}});
 const bkSlab=a=>{if(a==null||!isFinite(a))return null;for(const [min,r] of BK_SLABS)if(a>=min)return r;return 0};
 let bkQ=[];
 function bkDashboard(){
@@ -1083,19 +1122,7 @@ function bkDashboard(){
   $('bkDisti').innerHTML=D.map(d=>`<div class="bkd"><div class="bkdh"><span><i style="background:${d.c}"></i><b>${d.n}</b></span><em>${d.r?(d.x/d.r*100).toFixed(2):'0.00'}%</em></div>
     <div class="bkdg"><div><small>Revenue</small><b>₹${short(d.r)}</b><span>${pct(d.r/tr)} share</span></div><div><small>Backend CN</small><b>₹${short(d.x)}</b><span>${d.r?'1.6% = ₹'+short(d.r*BK_FIXED):''}</span></div></div>
     <div class="stackbar" style="height:8px"><i style="width:${Math.min(100,d.r?d.x/d.r/0.022*100:0)}%;background:${d.c}"></i></div></div>`).join('')+'<p class="note" style="margin:6px 2px 0">Bar fills at 2.2% (1.6% fixed + 0.6% max rebate).</p>';
-  // expected vs received
-  const er=[];for(const m of fixed)for(const [n,rk,ck] of [['Ingram','ingRev','ingCN'],['Redington','redRev','redCN']]){if(!m[rk])continue;const ex=m[rk]*BK_FIXED,gap=ex-m[ck];
-    er.push(`<tr><td><b>${esc(m.label)}</b></td><td>${n}</td><td class="num">₹${inr(m[rk])}</td><td class="num">₹${inr(ex)}</td><td class="num">${m[ck]?'₹'+inr(m[ck]):'<span class="muted">—</span>'}</td><td class="num">${m[ck]?((m[ck]/m[rk])*100).toFixed(2)+'%':''}</td>
-      <td>${!m[ck]?'<span class="tag open">Pending</span>':gap>Math.max(1,ex*0.01)?`<span class="tag warn">Short ₹${short(gap)}</span>`:'<span class="tag">Received</span>'}</td></tr>`)}
-  $('bkExpT').innerHTML=er.length?`<thead><tr><th>Month</th><th>Disti</th><th class="num">Revenue</th><th class="num">Expected 1.6%</th><th class="num">Received</th><th class="num">%</th><th>Status</th></tr></thead><tbody>${er.reverse().join('')}</tbody>`:'<tbody><tr><td class="empty">No months from Q3\'26 onwards yet.</td></tr></tbody>';
-  // quarterly rebate
-  const qs=[...new Set(fixed.map(m=>m.qtr))];
-  $('bkRebT').innerHTML=qs.length?`<thead><tr><th>Quarter</th><th class="num">Revenue</th><th>Achievement %</th><th class="num">Slab</th><th class="num">Expected rebate</th><th class="num">Received</th><th>Status</th></tr></thead><tbody>`+qs.map(q=>{
-    const qr=fixed.filter(m=>m.qtr===q).reduce((s,m)=>s+m.ingRev+m.redRev,0),r=R.find(x=>x.kind==='qrebate'&&x.qtr===q),ach=r?.achievement,rate=bkSlab(ach),exp=rate==null?null:qr*rate,got=r?r.ingCN+r.redCN:0;
-    const inp=ROLE==='Viewer'?`<span>${ach!=null?ach+'%':'—'}</span>`:`<input class="achin" type="number" step="0.1" min="0" max="200" placeholder="e.g. 95" value="${ach!=null?ach:''}" data-ach="${esc(q)}" aria-label="Achievement % for ${esc(q)}">`;
-    const st=exp==null?'<span class="muted">Enter achievement</span>':exp===0?'<span class="muted">Below 80% · no rebate</span>':!got?'<span class="tag open">Pending</span>':got+Math.max(1,exp*0.01)<exp?`<span class="tag warn">Short ₹${short(exp-got)}</span>`:'<span class="tag">Received</span>';
-    return`<tr><td><b>${esc(q)}</b></td><td class="num">₹${short(qr)}</td><td>${inp}</td><td class="num">${rate==null?'—':(rate*100).toFixed(1)+'%'}</td><td class="num">${exp==null?'—':'₹'+inr(exp)}</td><td class="num">${got?'₹'+inr(got):'<span class="muted">—</span>'}</td><td>${st}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="empty">Quarterly rebate starts from Q3\'26.</td></tr></tbody>';
-  $('bkSlabTxt').textContent='Slabs: below 80% → 0% · 80–90% → 0.3% · 90–100% → 0.4% · 100–108% → 0.4% (assumed) · 108%+ → 0.6% of the quarter\'s revenue.';
+  bkQData={ms,rb};bkQView();
 }
 document.addEventListener('change',async e=>{const i=e.target.closest('input[data-ach]');if(!i)return;
   const q=i.dataset.ach,v=i.value.trim();const m=bkRows().find(r=>r.kind==='month'&&r.qtr===q);
