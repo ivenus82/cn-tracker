@@ -416,6 +416,9 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
 .bkq tr.gt+tr.dsub td,.bkq tr.gt+tr.dsub+tr.dsub td{background:var(--vioS)}
 .bkq tr.gt~tr.dsub td:first-child{padding-left:24px}
 .bknum{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--vio);color:#fff;font-size:12.5px;margin-right:10px;vertical-align:2px}
+.bkq tr.qpick{cursor:pointer}.bkq tr.qpick:hover td{background:var(--soft)}
+.bkq tr.qpick small{margin-left:8px;color:var(--mut);font-size:11.5px}
+.bkq tr.qpick.sel td{background:var(--vioS)}.bkq tr.qpick.sel td:first-child{box-shadow:inset 3px 0 0 var(--vio)}.bkq tr.qpick.sel .car{transform:rotate(90deg)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -549,7 +552,7 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
     </div>
     <div class="bkrow">
       <div class="card tcard">
-        <div class="ch"><div><h2>Backend working by quarter</h2><p class="cap" style="margin:0" id="bkQCap">Click a quarter to see its months · Ingram + Redington</p></div>
+        <div class="ch"><div><h2>Backend working by quarter</h2><p class="cap" style="margin:0" id="bkQCap">Click a quarter to see its months · double-click to open its working</p></div>
           <div class="bkseg" role="tablist"><button type="button" data-bkm="m" class="on">Backend CN</button><button type="button" data-bkm="q">Quarterly CN</button><button type="button" data-bkm="t">Total</button></div></div>
         <div class="scroll"><table class="bkq" id="bkQT"></table></div>
       </div>
@@ -575,15 +578,19 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
       </div>
     </div>
     <div class="card tcard" style="margin-top:16px">
+      <div class="ch"><div><h2>Quarters</h2><p class="cap" style="margin:0">Click a quarter to see its three workings below</p></div></div>
+      <div class="scroll"><table class="bkq" id="bkQList"></table></div>
+    </div>
+    <div class="card tcard" style="margin-top:16px">
       <div class="ch"><div><h2><span class="bknum">1</span>Backend CN Working</h2><p class="cap" style="margin:0" id="bkWCap"></p></div><button type="button" id="bkExport">Export Excel (3 sheets)</button></div>
       <div class="scroll"><table class="stack bkw" id="bkWorkM"></table></div>
     </div>
     <div class="card tcard" style="margin-top:16px">
-      <div class="ch"><div><h2><span class="bknum">2</span>Quarterly CN Working</h2><p class="cap" style="margin:0">Quarterly CN on each quarter's total revenue</p></div></div>
+      <div class="ch"><div><h2><span class="bknum">2</span>Quarterly CN Working</h2><p class="cap" style="margin:0"><span id="bkQ2Cap"></span> · Quarterly CN on the quarter's total revenue</p></div></div>
       <div class="scroll"><table class="stack bkw" id="bkWorkQ"></table></div>
     </div>
     <div class="card tcard" style="margin-top:16px">
-      <div class="ch"><div><h2><span class="bknum">3</span>Total Working</h2><p class="cap" style="margin:0">Backend CN + Quarterly CN together</p></div></div>
+      <div class="ch"><div><h2><span class="bknum">3</span>Total Working</h2><p class="cap" style="margin:0"><span id="bkQ3Cap"></span> · Backend CN + Quarterly CN together</p></div></div>
       <div class="scroll"><table class="stack bkw" id="bkWorkT"></table></div>
     </div>
   </section>
@@ -1049,12 +1056,26 @@ $('bkSave').addEventListener('click',async()=>{
 });
 
 /* ---------- working table ---------- */
-let bkX={};
+let bkX={},bkSel=null;
+function bkQList(qsAll,ms,rb){
+  const P=(c,r)=>r?(c/r*100).toFixed(2)+'%':'–',G={r:0,b:0,q:0};
+  const rows=qsAll.map(q=>{const mm=ms.filter(m=>m.qtr===q),x=rb.find(r=>r.qtr===q)||{ingCN:0,redCN:0},r=mm.reduce((s,m)=>s+m.ingRev+m.redRev,0),b=mm.reduce((s,m)=>s+m.ingCN+m.redCN,0),qc=x.ingCN+x.redCN;G.r+=r;G.b+=b;G.q+=qc;
+    return`<tr class="qpick${bkSel===q?' sel':''}" data-bksel="${esc(q)}" tabindex="0"><td><span class="car">▸</span><b>${esc(q)}</b><small>${mm.length} month${mm.length===1?'':'s'}</small></td><td class="num">₹${inr(r)}</td><td class="num">₹${inr(b)}</td><td class="num">${P(b,r)}</td><td class="num">₹${inr(qc)}</td><td class="num">${P(qc,r)}</td><td class="num"><b>₹${inr(b+qc)}</b></td><td class="num"><b>${P(b+qc,r)}</b></td></tr>`});
+  $('bkQList').innerHTML=qsAll.length?`<thead><tr><th>Quarter</th><th class="num">Revenue</th><th class="num">Backend CN</th><th class="num">%</th><th class="num">Quarterly CN</th><th class="num">%</th><th class="num">Total CN</th><th class="num">Total %</th></tr></thead><tbody>${rows.join('')}`+
+    (qsAll.length>1?`<tr class="qpick gt${bkSel==='ALL'?' sel':''}" data-bksel="ALL" tabindex="0"><td><span class="car">▸</span><b>All quarters</b></td><td class="num">₹${inr(G.r)}</td><td class="num">₹${inr(G.b)}</td><td class="num">${P(G.b,G.r)}</td><td class="num">₹${inr(G.q)}</td><td class="num">${P(G.q,G.r)}</td><td class="num"><b>₹${inr(G.b+G.q)}</b></td><td class="num"><b>${P(G.b+G.q,G.r)}</b></td></tr>`:'')+'</tbody>':'<tbody><tr><td class="empty">No backend data yet — upload the files above.</td></tr></tbody>';
+}
+document.addEventListener('click',e=>{const t=e.target.closest('tr[data-bksel]');if(t){bkSel=t.dataset.bksel;bkWorking()}});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('tr[data-bksel]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+let bkLastClk={k:'',t:0};
+function bkOpenWorking(k){const q=k.split('|')[0];bkSel=q==='GT'?'ALL':q;bkOpen.delete(k);location.hash='#bk-working';bkWorking();setTimeout(()=>$('bkQList').closest('.card').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 function bkWorking(){
   const R=bkRows(),ms=R.filter(r=>r.kind==='month').sort((a,b)=>a.start.localeCompare(b.start)),rb=R.filter(r=>r.kind==='qrebate');
   const pp=(a,b)=>b?Math.round(a/b*10000)/100:0,p=(a,b)=>b?(a/b*100).toFixed(2)+'%':'0.00%';
   const del=k=>ROLE==='Admin'?`<td><button type="button" class="xdel" data-bkdel="${esc(k)}" title="Delete this row">✕</button></td>`:'<td></td>';
-  const qs=[...new Set([...ms.map(m=>m.qtr),...rb.map(r=>r.qtr)])].sort((a,b)=>{const st=q=>(ms.find(m=>m.qtr===q)||rb.find(r=>r.qtr===q)).start||'';return st(a).localeCompare(st(b))});
+  const qsAll=[...new Set([...ms.map(m=>m.qtr),...rb.map(r=>r.qtr)])].sort((a,b)=>{const st=q=>(ms.find(m=>m.qtr===q)||rb.find(r=>r.qtr===q)).start||'';return st(a).localeCompare(st(b))});
+  if(!qsAll.includes(bkSel)&&bkSel!=='ALL')bkSel=qsAll.at(-1)||null;
+  const qs=bkSel==='ALL'?qsAll:qsAll.filter(q=>q===bkSel);
+  bkQList(qsAll,ms,rb);
   const cnd=m=>(m.ingCNDates||m.redCNDates)?`<small class="muted cnd">CN: ${esc([m.ingCNDates&&'I '+m.ingCNDates,m.redCNDates&&'R '+m.redCNDates].filter(Boolean).join(' · '))}</small>`:'';
   const head=(c1,cn)=>`<thead><tr><th>Apple Qtr</th><th>${c1}</th><th class="num">Ingram revenue</th><th class="num">Redington revenue</th><th class="num">Total revenue</th><th class="num">Ingram ${cn}</th><th class="num">Redington ${cn}</th><th class="num">Total ${cn}</th><th class="num">Ingram %</th><th class="num">Redington %</th><th class="num">Total %</th><th></th></tr></thead>`;
   function build(mode){       // m = monthly backend CN, q = quarterly CN, t = total
@@ -1074,11 +1095,13 @@ function bkWorking(){
       }
       for(const k in G)G[k]+=s[k];
     }
-    if(qs.length)row('gt','','Grand Total',G);
+    if(qs.length>1)row('gt','','Grand Total',G);
     return{html:qs.length?head(mode==='m'?'Month':'Quarter',mode==='q'?'Qtr CN':'CN')+`<tbody>${L.join('')}</tbody>`:'<tbody><tr><td class="empty">No backend data yet — upload the files above.</td></tr></tbody>',X};
   }
   bkX={};for(const [mode,id] of [['m','bkWorkM'],['q','bkWorkQ'],['t','bkWorkT']]){const b=build(mode);$(id).innerHTML=b.html;bkX[mode]=b.X}
-  $('bkWCap').textContent=ms.length?`${ms.length} months · ${ms[0].label} to ${ms.at(-1).label} · revenue excludes Demo and Apple Protect`:'';
+  const sm=ms.filter(m=>qs.includes(m.qtr));
+  $('bkWCap').textContent=sm.length?`${bkSel==='ALL'?'All quarters':bkSel} · ${sm.length} months · ${sm[0].label} to ${sm.at(-1).label} · revenue excludes Demo and Apple Protect`:'';
+  for(const id of['bkQ2Cap','bkQ3Cap'])$(id).textContent=bkSel==='ALL'?'All quarters':bkSel||'';
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bkdel]');if(!b)return;
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete?';setTimeout(()=>{b.dataset.armed='';b.textContent='✕'},3000);return}
@@ -1118,11 +1141,13 @@ function bkQView(){
   if(qs.length){const o=bkOpen.has('GT');body+=tr('gt'+(o?' open':''),'<span class="car">▸</span><b>Grand Total</b>',G.ir,G.rr,G.ic,G.rc,` data-bkq="GT" tabindex="0" aria-expanded="${o}"`)+(o?sub(G.ir,G.rr,G.ic,G.rc):'')}
   const cn={m:'Backend CN',q:'Quarterly CN',t:'Total CN'}[mode];
   $('bkQT').innerHTML=qs.length?`<thead><tr><th>Quarter</th><th class="num">Revenue</th><th class="num">${cn}</th><th class="num">%</th></tr></thead><tbody>${body}</tbody>`:'<tbody><tr><td class="empty">No backend data yet.</td></tr></tbody>';
-  $('bkQCap').textContent={m:'Monthly backend CN · click a quarter to see its months',q:'Quarterly CN (rebate) on the quarter\'s revenue · click to see Ingram and Redington',t:'Monthly + quarterly CN together · click a quarter to see its months'}[mode];
+  $('bkQCap').textContent={m:'Monthly backend CN · click a quarter to see its months · double-click to open its working',q:'Quarterly CN (rebate) on the quarter\'s revenue · click to see Ingram and Redington',t:'Monthly + quarterly CN together · click a quarter to see its months'}[mode];
   document.querySelectorAll('[data-bkm]').forEach(b=>{b.className=b.dataset.bkm===mode?'on':'';b.setAttribute('aria-selected',b.dataset.bkm===mode)});
 }
 document.addEventListener('click',e=>{const m=e.target.closest('[data-bkm]');if(m){bkMode=m.dataset.bkm;bkQView();return}
-  const q=e.target.closest('tr[data-bkq]');if(q){const k=q.dataset.bkq;bkOpen.has(k)?bkOpen.delete(k):bkOpen.add(k);bkQView()}});
+  const q=e.target.closest('tr[data-bkq]');if(q){const k=q.dataset.bkq,now=Date.now();
+    if(bkLastClk.k===k&&now-bkLastClk.t<400){bkLastClk={k:'',t:0};bkOpenWorking(k);return}
+    bkLastClk={k,t:now};bkOpen.has(k)?bkOpen.delete(k):bkOpen.add(k);bkQView()}});
 document.addEventListener('keydown',e=>{const q=e.target.closest?.('tr[data-bkq]');if(q&&(e.key==='Enter'||e.key===' ')){e.preventDefault();q.click()}});
 const bkSlab=a=>{if(a==null||!isFinite(a))return null;for(const [min,r] of BK_SLABS)if(a>=min)return r;return 0};
 let bkQ=[];
