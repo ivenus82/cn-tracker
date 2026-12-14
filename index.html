@@ -545,11 +545,12 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
 
   <section id="vBkWork" hidden>
     <div class="card" data-need="editor">
-      <div class="ch"><div><h2>Upload files</h2><p class="cap" style="margin:0">Add any one, two or all three — then review and save. Months already saved are replaced only for the file you upload.</p></div></div>
+      <div class="ch"><div><h2>Upload files</h2><p class="cap" style="margin:0">Add any of the four files — then review and save. Months already saved are replaced only for the file you upload.</p></div></div>
       <div class="upg">
         <div class="upc" id="upRed"><div class="uph"><b>Redington billing</b><button type="button" data-bkf="red">Choose file</button></div><p class="muted">Sheet "Data" · removes Demo (Vendor Part Code 3…) and Apple Protect · Net Value</p><div class="ups"></div></div>
         <div class="upc" id="upIng"><div class="uph"><b>Ingram billing</b><button type="button" data-bkf="ing">Choose file</button></div><p class="muted">Removes VPN starting with 3 or - · Sales amount</p><div class="ups"></div></div>
         <div class="upc" id="upCn"><div class="uph"><b>Backend CN</b><button type="button" data-bkf="cn">Choose file</button></div><p class="muted">ND · Date of Credit Note · Total CN Value · same-date CNs are added together</p><div class="ups"></div></div>
+        <div class="upc" id="upQcn"><div class="uph"><b>Quarterly CN</b><button type="button" data-bkf="qcn">Choose file</button></div><p class="muted">Same format as Backend CN · goes to the quarter rebate, not a month</p><div class="ups"></div></div>
       </div>
       <input type="file" id="bkFile" accept=".xlsx,.xls,.xlsm,.csv" hidden>
       <div id="bkReview" hidden>
@@ -943,7 +944,7 @@ async function bkRead(kind,file){
       addM(t,v)}
   }else{
     const kN=bkKey(r0,'ND'),kD=bkKey(r0,'Date of Credit Note'),kV=bkKey(r0,'Total CN Value'),kR=bkKey(r0,'Credit Note Reference');
-    if(!kN||!kD||!kV)throw new Error('Backend CN file needs: ND, Date of Credit Note, Total CN Value');
+    if(!kN||!kD||!kV)throw new Error((kind==='qcn'?'Quarterly':'Backend')+' CN file needs: ND, Date of Credit Note, Total CN Value');
     const g={};out.removed=[['No date / ND',0,0]];
     for(const r of rows){const nd=String(r[kN]).trim().toLowerCase().startsWith('red')?'Redington':String(r[kN]).trim().toLowerCase().startsWith('ing')?'Ingram':'';
       const t=parseDay(r[kD]),v=bkNum(r[kV]);if(!nd||t==null){out.removed[0][1]++;out.removed[0][2]+=v;continue}
@@ -961,7 +962,13 @@ function bkMonthsAll(){                                      // saved + pending 
 }
 function bkAutoMap(){
   const ms=bkMonthsAll(),used={Ingram:new Set(),Redington:new Set()};
-  for(const c of bkPend.cn){
+  const R=bkRows(),usedQ={Ingram:new Set(),Redington:new Set()};
+  for(const r of R)if(r.kind==='qrebate'){if(r.ingCN>0)usedQ.Ingram.add(r.qtr);if(r.redCN>0)usedQ.Redington.add(r.qtr)}
+  for(const c of bkPend.cn.filter(c=>c.src==='qcn')){
+    const rk=c.nd==='Ingram'?'ingRev':'redRev',qs=[...new Set(ms.filter(m=>m[rk]>0).map(m=>m.qtr))],q0=[...new Set(ms.filter(m=>m[rk]>0&&m.start>=BK_FIXED_FROM).map(m=>m.qtr))];
+    const q=(q0.length?q0:qs).find(q=>!usedQ[c.nd].has(q));c.target=q?q+'-REB':'';if(q)usedQ[c.nd].add(q);
+  }
+  for(const c of bkPend.cn.filter(c=>c.src!=='qcn')){
     const rk=c.nd==='Ingram'?'ingRev':'redRev',ck=c.nd==='Ingram'?'ingCN':'redCN';
     const free=ms.find(m=>m[rk]>0&&!(m[ck]>0)&&!used[c.nd].has(m.label));
     c.target=free?free.label:'';if(free)used[c.nd].add(free.label);
@@ -977,23 +984,23 @@ function bkReview(){
     const end=ymdU(Date.parse(p.start)+(['Oct','Jan','Apr','Jul'].includes(l.slice(0,3))?35:28)*864e5-864e5);
     return`<tr><td>${esc(p.qtr)}</td><td><b>${esc(l)}</b></td><td class="muted">${p.start.slice(8)}/${p.start.slice(5,7)} – ${end.slice(8)}/${end.slice(5,7)}</td><td class="num">${cell(p.ingRev,o.ingRev)}</td><td class="num">${cell(p.redRev,o.redRev)}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="muted">No revenue file in this upload.</td></tr></tbody>';
   $('bkMapWrap').hidden=!bkPend.cn.length;
-  if(bkPend.cn.length){const opts=bkTargets();
-    $('bkMapT').innerHTML=`<thead><tr><th>Disti</th><th>CN date</th><th class="num">CNs</th><th class="num">Total CN</th><th>Goes to</th></tr></thead><tbody>`+bkPend.cn.map((c,i)=>`<tr><td><b>${esc(c.nd)}</b></td><td>${esc(new Date(c.t).toLocaleDateString('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}))}</td><td class="num">${c.count}</td><td class="num"><b>₹${inr(c.total)}</b></td>
-      <td><select data-cnmap="${i}"><option value="">— skip —</option>${opts.map(([v,t])=>`<option value="${esc(v)}"${v===c.target?' selected':''}>${esc(t)}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>';}
+  if(bkPend.cn.length){const opts=bkTargets(),qopts=opts.filter(o=>o[0].endsWith('-REB'));
+    $('bkMapT').innerHTML=`<thead><tr><th>Type</th><th>Disti</th><th>CN date</th><th class="num">CNs</th><th class="num">Total CN</th><th>Goes to</th></tr></thead><tbody>`+bkPend.cn.map((c,i)=>`<tr><td>${c.src==='qcn'?'<span class="tag warn">Quarterly</span>':'<span class="tag">Monthly</span>'}</td><td><b>${esc(c.nd)}</b></td><td>${esc(new Date(c.t).toLocaleDateString('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}))}</td><td class="num">${c.count}</td><td class="num"><b>₹${inr(c.total)}</b></td>
+      <td><select data-cnmap="${i}"><option value="">— skip —</option>${(c.src==='qcn'?qopts:opts).map(([v,t])=>`<option value="${esc(v)}"${v===c.target?' selected':''}>${esc(t)}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>';}
 }
 function bkSummary(box,o){
   const rem=o.removed.filter(r=>r[1]).map(r=>`${r[0]}: ${r[1]} rows (₹${short(r[2])})`).join(' · ');
   const months=o.months?Object.values(o.months).sort((a,b)=>a.start.localeCompare(b.start)):[];
-  const body=o.kind==='cn'?`${o.cn.length} CN dates · ₹${short(o.cn.reduce((s,c)=>s+c.total,0))}`:`${months.length} Apple month${months.length===1?'':'s'} · ₹${short(months.reduce((s,m)=>s+m.amt,0))} (${months[0]?.label||''}${months.length>1?' → '+months.at(-1).label:''})`;
+  const body=o.cn?`${o.cn.length} CN dates · ₹${short(o.cn.reduce((s,c)=>s+c.total,0))}`:`${months.length} Apple month${months.length===1?'':'s'} · ₹${short(months.reduce((s,m)=>s+m.amt,0))} (${months[0]?.label||''}${months.length>1?' → '+months.at(-1).label:''})`;
   box.querySelector('.ups').innerHTML=`<div class="ok">✓ ${esc(o.file)}</div><div>${o.total} rows read · ${esc(body)}</div>${rem?`<div class="muted">Removed — ${esc(rem)}</div>`:''}`;
 }
 $('bkFile').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';const kind=$('bkFile').dataset.kind;if(!f||!kind)return;
-  const box=$(kind==='red'?'upRed':kind==='ing'?'upIng':'upCn');box.querySelector('.ups').innerHTML='<div class="muted">Reading…</div>';
+  const box=$({red:'upRed',ing:'upIng',cn:'upCn',qcn:'upQcn'}[kind]);box.querySelector('.ups').innerHTML='<div class="muted">Reading…</div>';
   try{
     if(!window.XLSX)throw new Error('Excel library did not load — check internet');
     const o=await bkRead(kind,f);bkPend.files[kind]=o;
-    if(kind==='cn'){bkPend.cn=o.cn.map(c=>({...c}))}
+    if(kind==='cn'||kind==='qcn'){bkPend.cn=[...bkPend.cn.filter(c=>c.src!==kind),...o.cn.map(c=>({...c,src:kind}))]}
     else{const rk=kind==='ing'?'ingRev':'redRev';
       for(const p of Object.values(bkPend.months))delete p[rk];
       for(const m of Object.values(o.months)){const p=bkPend.months[m.label]??={qtr:m.qtr,start:m.start};p[rk]=m.amt}
@@ -1004,7 +1011,7 @@ $('bkFile').addEventListener('change',async e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bkf]');if(b){$('bkFile').dataset.kind=b.dataset.bkf;$('bkFile').click()}});
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-cnmap]');if(s)bkPend.cn[+s.dataset.cnmap].target=s.value});
-$('bkDiscard').addEventListener('click',()=>{bkPend={months:{},cn:[],files:{}};for(const id of['upRed','upIng','upCn'])$(id).querySelector('.ups').innerHTML='';bkReview()});
+$('bkDiscard').addEventListener('click',()=>{bkPend={months:{},cn:[],files:{}};for(const id of['upRed','upIng','upCn','upQcn'])$(id).querySelector('.ups').innerHTML='';bkReview()});
 $('bkSave').addEventListener('click',async()=>{
   const items={},put=(key,data)=>{items[key]??={key,data:{}};Object.assign(items[key].data,data)};
   for(const [l,p] of Object.entries(bkPend.months)){const d={kind:'month',label:l,qtr:p.qtr,start:p.start};if(p.ingRev!=null)d.ingRev=Math.round(p.ingRev*100)/100;if(p.redRev!=null)d.redRev=Math.round(p.redRev*100)/100;put(l,d)}
