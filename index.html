@@ -415,6 +415,7 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
 .bkq tr.gt td{background:var(--vioS);font-weight:700;border-top:2px solid color-mix(in srgb,var(--vio) 45%,transparent)}
 .bkq tr.gt+tr.dsub td,.bkq tr.gt+tr.dsub+tr.dsub td{background:var(--vioS)}
 .bkq tr.gt~tr.dsub td:first-child{padding-left:24px}
+.bknum{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--vio);color:#fff;font-size:12.5px;margin-right:10px;vertical-align:2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -574,7 +575,15 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
       </div>
     </div>
     <div class="card tcard" style="margin-top:16px">
-      <div class="ch"><div><h2>Backend Margins CNs &amp; Working</h2><p class="cap" style="margin:0" id="bkWCap"></p></div><button type="button" id="bkExport">Export Excel</button></div>
+      <div class="ch"><div><h2><span class="bknum">1</span>Backend CN Working</h2><p class="cap" style="margin:0" id="bkWCap"></p></div><button type="button" id="bkExport">Export Excel (3 sheets)</button></div>
+      <div class="scroll"><table class="stack bkw" id="bkWorkM"></table></div>
+    </div>
+    <div class="card tcard" style="margin-top:16px">
+      <div class="ch"><div><h2><span class="bknum">2</span>Quarterly CN Working</h2><p class="cap" style="margin:0">Quarterly CN on each quarter's total revenue</p></div></div>
+      <div class="scroll"><table class="stack bkw" id="bkWorkQ"></table></div>
+    </div>
+    <div class="card tcard" style="margin-top:16px">
+      <div class="ch"><div><h2><span class="bknum">3</span>Total Working</h2><p class="cap" style="margin:0">Backend CN + Quarterly CN together</p></div></div>
       <div class="scroll"><table class="stack bkw" id="bkWorkT"></table></div>
     </div>
   </section>
@@ -1040,20 +1049,34 @@ $('bkSave').addEventListener('click',async()=>{
 });
 
 /* ---------- working table ---------- */
-let bkX=[];
+let bkX={};
 function bkWorking(){
   const R=bkRows(),ms=R.filter(r=>r.kind==='month').sort((a,b)=>a.start.localeCompare(b.start)),rb=R.filter(r=>r.kind==='qrebate');
-  const lines=[],tot={ir:0,rr:0,ic:0,rc:0};bkX=[];const pp=(a,b)=>b?Math.round(a/b*10000)/100:0;
-  const p=(a,b)=>b?(a/b*100).toFixed(2)+'%':'0.00%';
-  const row=(cls,q,l,ir,rr,ic,rc,extra='')=>`<tr class="${cls}"><td>${esc(q)}</td><td><b>${esc(l)}</b>${extra}</td><td class="num">₹${inr(ir)}</td><td class="num">₹${inr(rr)}</td><td class="num">₹${inr(ir+rr)}</td><td class="num">₹${inr(ic)}</td><td class="num">₹${inr(rc)}</td><td class="num">₹${inr(ic+rc)}</td><td class="num">${p(ic,ir)}</td><td class="num">${p(rc,rr)}</td><td class="num"><b>${p(ic+rc,ir+rr)}</b></td>`;
+  const pp=(a,b)=>b?Math.round(a/b*10000)/100:0,p=(a,b)=>b?(a/b*100).toFixed(2)+'%':'0.00%';
   const del=k=>ROLE==='Admin'?`<td><button type="button" class="xdel" data-bkdel="${esc(k)}" title="Delete this row">✕</button></td>`:'<td></td>';
-  const qs=[...new Set(ms.map(m=>m.qtr))];
-  for(const q of qs){const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q),s={ir:0,rr:0,ic:0,rc:0};
-    for(const m of mm){bkX.push([q,m.label,m.ingRev,m.redRev,m.ingRev+m.redRev,m.ingCN,m.redCN,m.ingCN+m.redCN,pp(m.ingCN,m.ingRev),pp(m.redCN,m.redRev),pp(m.ingCN+m.redCN,m.ingRev+m.redRev)]);lines.push(row('',q,m.label,m.ingRev,m.redRev,m.ingCN,m.redCN,(m.ingCNDates||m.redCNDates)?`<small class="muted cnd">CN: ${esc([m.ingCNDates&&'I '+m.ingCNDates,m.redCNDates&&'R '+m.redCNDates].filter(Boolean).join(' · '))}</small>`:'')+del(m.key)+'</tr>');s.ir+=m.ingRev;s.rr+=m.redRev;s.ic+=m.ingCN;s.rc+=m.redCN}
-    if(r&&(r.ingCN||r.redCN)){lines.push(`<tr class="reb"><td>${esc(q)}</td><td><b>${esc(r.label)}</b>${r.achievement!=null?`<small class="muted cnd">Achievement ${r.achievement}%</small>`:''}</td><td></td><td></td><td></td><td class="num">₹${inr(r.ingCN)}</td><td class="num">₹${inr(r.redCN)}</td><td class="num">₹${inr(r.ingCN+r.redCN)}</td><td></td><td></td><td></td>${del(r.key)}</tr>`);s.ic+=r.ingCN;s.rc+=r.redCN;bkX.push([q,r.label,'','','',r.ingCN,r.redCN,r.ingCN+r.redCN,'','',''])}
-    lines.push(row('qt',q,q+' Total',s.ir,s.rr,s.ic,s.rc)+'<td></td></tr>');bkX.push([q,q+' Total',s.ir,s.rr,s.ir+s.rr,s.ic,s.rc,s.ic+s.rc,pp(s.ic,s.ir),pp(s.rc,s.rr),pp(s.ic+s.rc,s.ir+s.rr)]);for(const k in tot)tot[k]+=s[k]}
-  if(qs.length){lines.push(row('gt','','Grand Total',tot.ir,tot.rr,tot.ic,tot.rc)+'<td></td></tr>');bkX.push(['','Grand Total',tot.ir,tot.rr,tot.ir+tot.rr,tot.ic,tot.rc,tot.ic+tot.rc,pp(tot.ic,tot.ir),pp(tot.rc,tot.rr),pp(tot.ic+tot.rc,tot.ir+tot.rr)])}
-  $('bkWorkT').innerHTML=qs.length?`<thead><tr><th>Apple Qtr</th><th>Month</th><th class="num">Ingram revenue</th><th class="num">Redington revenue</th><th class="num">Total revenue</th><th class="num">Ingram CN</th><th class="num">Redington CN</th><th class="num">Total CN</th><th class="num">Ingram %</th><th class="num">Redington %</th><th class="num">Total %</th><th></th></tr></thead><tbody>${lines.join('')}</tbody>`:'<tbody><tr><td class="empty">No backend data yet — upload the files above.</td></tr></tbody>';
+  const qs=[...new Set([...ms.map(m=>m.qtr),...rb.map(r=>r.qtr)])].sort((a,b)=>{const st=q=>(ms.find(m=>m.qtr===q)||rb.find(r=>r.qtr===q)).start||'';return st(a).localeCompare(st(b))});
+  const cnd=m=>(m.ingCNDates||m.redCNDates)?`<small class="muted cnd">CN: ${esc([m.ingCNDates&&'I '+m.ingCNDates,m.redCNDates&&'R '+m.redCNDates].filter(Boolean).join(' · '))}</small>`:'';
+  const head=(c1,cn)=>`<thead><tr><th>Apple Qtr</th><th>${c1}</th><th class="num">Ingram revenue</th><th class="num">Redington revenue</th><th class="num">Total revenue</th><th class="num">Ingram ${cn}</th><th class="num">Redington ${cn}</th><th class="num">Total ${cn}</th><th class="num">Ingram %</th><th class="num">Redington %</th><th class="num">Total %</th><th></th></tr></thead>`;
+  function build(mode){       // m = monthly backend CN, q = quarterly CN, t = total
+    const L=[],X=[],G={ir:0,rr:0,ic:0,rc:0};
+    const row=(cls,q,l,v,extra='',tail='<td></td>',noRev=false)=>{const {ir,rr,ic,rc}=v;
+      X.push([q,l.replace(/<[^>]*>/g,''),noRev?'':ir,noRev?'':rr,noRev?'':ir+rr,ic,rc,ic+rc,noRev?'':pp(ic,ir),noRev?'':pp(rc,rr),noRev?'':pp(ic+rc,ir+rr)]);
+      L.push(`<tr class="${cls}"><td>${esc(q)}</td><td><b>${esc(l)}</b>${extra}</td>`+(noRev?'<td></td><td></td><td></td>':`<td class="num">₹${inr(ir)}</td><td class="num">₹${inr(rr)}</td><td class="num">₹${inr(ir+rr)}</td>`)+`<td class="num">₹${inr(ic)}</td><td class="num">₹${inr(rc)}</td><td class="num">₹${inr(ic+rc)}</td>`+(noRev?'<td></td><td></td><td></td>':`<td class="num">${p(ic,ir)}</td><td class="num">${p(rc,rr)}</td><td class="num"><b>${p(ic+rc,ir+rr)}</b></td>`)+tail+'</tr>')};
+    for(const q of qs){
+      const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q)||{ingCN:0,redCN:0},s={ir:0,rr:0,ic:0,rc:0};
+      for(const m of mm){s.ir+=m.ingRev;s.rr+=m.redRev}
+      if(mode==='q'){s.ic=r.ingCN;s.rc=r.redCN;row('',q,q+' Quarterly CN',s,r.key?`<small class="muted cnd">${esc([r.ingCNDates&&'I '+r.ingCNDates,r.redCNDates&&'R '+r.redCNDates].filter(Boolean).join(' · ')||'')}</small>`:'',r.key?del(r.key):'<td></td>')}
+      else{
+        for(const m of mm){row('',q,m.label,{ir:m.ingRev,rr:m.redRev,ic:m.ingCN,rc:m.redCN},cnd(m),mode==='m'?del(m.key):'<td></td>');s.ic+=m.ingCN;s.rc+=m.redCN}
+        if(mode==='t'&&(r.ingCN||r.redCN)){row('reb',q,q+' Quarterly CN',{ir:0,rr:0,ic:r.ingCN,rc:r.redCN},'','<td></td>',true);s.ic+=r.ingCN;s.rc+=r.redCN}
+        row('qt',q,q+' Total',s);
+      }
+      for(const k in G)G[k]+=s[k];
+    }
+    if(qs.length)row('gt','','Grand Total',G);
+    return{html:qs.length?head(mode==='q'?'Quarter':'Month',mode==='q'?'Qtr CN':'CN')+`<tbody>${L.join('')}</tbody>`:'<tbody><tr><td class="empty">No backend data yet — upload the files above.</td></tr></tbody>',X};
+  }
+  bkX={};for(const [mode,id] of [['m','bkWorkM'],['q','bkWorkQ'],['t','bkWorkT']]){const b=build(mode);$(id).innerHTML=b.html;bkX[mode]=b.X}
   $('bkWCap').textContent=ms.length?`${ms.length} months · ${ms[0].label} to ${ms.at(-1).label} · revenue excludes Demo and Apple Protect`:'';
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bkdel]');if(!b)return;
@@ -1061,9 +1084,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bkde
   try{await call({action:'bkDelete',key:b.dataset.bkdel});say('Row deleted.');await refresh(true)}catch(err){say('Delete failed: '+err.message,true)}});
 $('bkExport').addEventListener('click',async()=>{
   if(!window.XLSX){say('Excel library did not load.',true);return}
-  if(!bkX.length){say('Nothing to export.',true);return}
-  const rows=[['Apple Qtr','Month','Ingram Revenue','Redington Revenue','Total Revenue','Ingram CN','Redington CN','Total CN','Ingram CN %','Redington CN %','Total Backend %'],...bkX];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Backend Working');
+  if(!bkX.m||!bkX.m.length){say('Nothing to export.',true);return}
+  const H=(c1,cn)=>['Apple Qtr',c1,'Ingram Revenue','Redington Revenue','Total Revenue','Ingram '+cn,'Redington '+cn,'Total '+cn,'Ingram %','Redington %','Total %'];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H('Month','Backend CN'),...bkX.m]),'Backend CN');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H('Quarter','Quarterly CN'),...bkX.q]),'Quarterly CN');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H('Month','Total CN'),...bkX.t]),'Total');
   const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   try{await dl.save({filename:'Backend_CN_Working_'+new Date().toISOString().slice(0,10)+'.xlsx',data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}catch(err){say('Download failed',true)}
 });
