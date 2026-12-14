@@ -534,11 +534,11 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
       <div class="kpi g1"><div class="top"><span class="l">Purchase Revenue</span><span class="badge" id="bkRevS">–</span></div><div class="bot"><div><div class="s">Ingram + Redington</div><div class="n" id="bkRev">–</div></div><svg class="sp" id="bkSpRev" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
       <div class="kpi g2"><div class="top"><span class="l">Backend CN Received</span><span class="badge" id="bkCnS">–</span></div><div class="bot"><div><div class="s">Monthly + quarterly rebate</div><div class="n" id="bkCn">–</div></div><svg class="sp" id="bkSpCn" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
       <div class="kpi g4"><div class="top"><span class="l">Backend %</span><span class="badge" id="bkPctS">–</span></div><div class="bot"><div><div class="s">CN ÷ revenue</div><div class="n" id="bkPct">–</div></div><svg class="sp" id="bkSpPct" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
-      <div class="kpi g3"><div class="top"><span class="l">Expected, not received</span><span class="badge" id="bkDueS">–</span></div><div class="bot"><div><div class="s">1.6% fixed, from Q3'26</div><div class="n" id="bkDue">–</div></div><svg class="sp" id="bkSpDue" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
+      <div class="kpi g3"><div class="top"><span class="l">Quarterly CN</span><span class="badge" id="bkDueS">–</span></div><div class="bot"><div><div class="s">Quarter-end CN received</div><div class="n" id="bkDue">–</div></div><svg class="sp" id="bkSpDue" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
     </div>
     <div class="grid">
       <div class="card">
-        <div class="ch"><div><h2>Backend % by month</h2><p class="cap">Monthly CN ÷ revenue · dashed line = 1.6% fixed margin</p></div>
+        <div class="ch"><div><h2>Backend % by quarter</h2><p class="cap">Total CN (backend + quarterly) ÷ revenue</p></div>
           <div class="legend"><span><i style="background:#7c3aed"></i>Total</span><span><i style="background:#3b82f6"></i>Ingram</span><span><i style="background:#f59e0b"></i>Redington</span></div></div>
         <div class="fig"><svg id="bkSvg" role="img" aria-label="Backend percent by month"></svg><div id="bkTip" class="qtip" hidden></div></div>
       </div>
@@ -1132,24 +1132,25 @@ function bkDashboard(){
   const sel=$('bkFy'),cur=sel.value;sel.innerHTML='<option value="">All years</option>'+fys.map(f=>`<option${f===cur?' selected':''}>${f}</option>`).join('');
   const fy=sel.value,ms=allM.filter(m=>!fy||'FY'+m.qtr.slice(-2)===fy),rb=R.filter(r=>r.kind==='qrebate'&&(!fy||'FY'+r.qtr.slice(-2)===fy));
   const rev=ms.reduce((s,m)=>s+m.ingRev+m.redRev,0),cnM=ms.reduce((s,m)=>s+m.ingCN+m.redCN,0),cnR=rb.reduce((s,r)=>s+r.ingCN+r.redCN,0),cn=cnM+cnR;
-  const fixed=ms.filter(m=>m.start>=BK_FIXED_FROM);
-  const due=fixed.reduce((s,m)=>s+Math.max(0,(m.ingRev*BK_FIXED-m.ingCN))+Math.max(0,(m.redRev*BK_FIXED-m.redCN)),0);
   const last=[...ms].reverse().find(m=>m.ingCN+m.redCN>0);
   $('bkRev').textContent='₹'+short(rev);$('bkRevS').textContent=`${ms.length} months`;
   $('bkCn').textContent='₹'+short(cn);$('bkCnS').textContent=cnR?`₹${short(cnR)} rebate`:`${ms.filter(m=>m.ingCN+m.redCN>0).length} months`;
   $('bkPct').textContent=rev?(cn/rev*100).toFixed(2)+'%':'–';$('bkPctS').textContent=last?`${last.label}: ${((last.ingCN+last.redCN)/(last.ingRev+last.redRev)*100).toFixed(2)}%`:'–';
-  $('bkDue').textContent='₹'+short(due);$('bkDueS').textContent=`${fixed.filter(m=>m.ingRev*BK_FIXED-m.ingCN>1||m.redRev*BK_FIXED-m.redCN>1).length} month-disti`;
+  $('bkDue').textContent='₹'+short(cnR);$('bkDueS').textContent=rev?`${(cnR/rev*100).toFixed(2)}% of revenue`:'–';
   spark('bkSpRev',ms.map(m=>m.ingRev+m.redRev));spark('bkSpCn',ms.map(m=>m.ingCN+m.redCN));
-  spark('bkSpPct',ms.map(m=>{const r=m.ingRev+m.redRev;return r?(m.ingCN+m.redCN)/r:0}));spark('bkSpDue',fixed.map(m=>Math.max(0,m.ingRev*BK_FIXED-m.ingCN)+Math.max(0,m.redRev*BK_FIXED-m.redCN)));
-  bkQ=ms.map(m=>({l:m.label,q:m.qtr,ir:m.ingRev,rr:m.redRev,ic:m.ingCN,rc:m.redCN,
-    t:m.ingRev+m.redRev?(m.ingCN+m.redCN)/(m.ingRev+m.redRev):null,i:m.ingRev?m.ingCN/m.ingRev:null,r:m.redRev?m.redCN/m.redRev:null}));
+  spark('bkSpPct',ms.map(m=>{const r=m.ingRev+m.redRev;return r?(m.ingCN+m.redCN)/r:0}));
+  bkQ=[...new Set(ms.map(m=>m.qtr))].map(q=>{const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q)||{ingCN:0,redCN:0},S=k=>mm.reduce((s,m)=>s+m[k],0);
+    const ir=S('ingRev'),rr=S('redRev'),bc=S('ingCN')+S('redCN'),ic=S('ingCN')+r.ingCN,rc=S('redCN')+r.redCN;
+    return{l:q,q:mm.length+' month'+(mm.length===1?'':'s'),ir,rr,ic,rc,bc,qc:r.ingCN+r.redCN,t:ir+rr?(ic+rc)/(ir+rr):null,i:ir?ic/ir:null,r:rr?rc/rr:null}});
+  spark('bkSpDue',bkQ.map(r=>r.qc));
   bkDraw();
   // disti comparison
-  const D=[['Ingram','ingRev','ingCN','#3b82f6'],['Redington','redRev','redCN','#f59e0b']].map(([n,rk,ck,c])=>{const r=ms.reduce((s,m)=>s+m[rk],0),x=ms.reduce((s,m)=>s+m[ck],0)+rb.reduce((s,q)=>s+q[ck],0);return{n,r,x,c}});
+  const D=[['Ingram','ingRev','ingCN','#3b82f6'],['Redington','redRev','redCN','#f59e0b']].map(([n,rk,ck,c])=>{const r=ms.reduce((s,m)=>s+m[rk],0),b=ms.reduce((s,m)=>s+m[ck],0),qc=rb.reduce((s,q)=>s+q[ck],0);return{n,r,x:b+qc,b,qc,c}});
+  const mxp=Math.max(...D.map(d=>d.r?d.x/d.r:0))||1;
   const tr=D.reduce((s,d)=>s+d.r,0)||1;
   $('bkDisti').innerHTML=D.map(d=>`<div class="bkd"><div class="bkdh"><span><i style="background:${d.c}"></i><b>${d.n}</b></span><em>${d.r?(d.x/d.r*100).toFixed(2):'0.00'}%</em></div>
-    <div class="bkdg"><div><small>Revenue</small><b>₹${short(d.r)}</b><span>${pct(d.r/tr)} share</span></div><div><small>Backend CN</small><b>₹${short(d.x)}</b><span>${d.r?'1.6% = ₹'+short(d.r*BK_FIXED):''}</span></div></div>
-    <div class="stackbar" style="height:8px"><i style="width:${Math.min(100,d.r?d.x/d.r/0.022*100:0)}%;background:${d.c}"></i></div></div>`).join('')+'<p class="note" style="margin:6px 2px 0">Bar fills at 2.2% (1.6% fixed + 0.6% max rebate).</p>';
+    <div class="bkdg"><div><small>Revenue</small><b>₹${short(d.r)}</b><span>${pct(d.r/tr)} share</span></div><div><small>Backend CN</small><b>₹${short(d.x)}</b><span>Monthly ₹${short(d.b)} + Qtr ₹${short(d.qc)}</span></div></div>
+    <div class="stackbar" style="height:8px"><i style="width:${d.r?d.x/d.r/mxp*100:0}%;background:${d.c}"></i></div></div>`).join('');
   bkQData={ms,rb};bkQView();
 }
 document.addEventListener('change',async e=>{const i=e.target.closest('input[data-ach]');if(!i)return;
@@ -1164,22 +1165,21 @@ function bkDraw(){
   const W=bkSvg.clientWidth,H=bkSvg.clientHeight;if(!W||!H)return;
   if(!bkQ.length){bkSvg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No backend data yet</text>`;return}
   const small=W<520,padL=small?40:50,padR=12,padB=30,padT=20,cw=W-padL-padR,chH=H-padB-padT,n=bkQ.length,gw=cw/n;
-  const mx=Math.max(0.025,...bkQ.flatMap(r=>[r.t,r.i,r.r]).filter(v=>v!=null))*1.1,X=i=>padL+gw*i+gw/2,Y=v=>padT+chH-chH*v/mx;
+  const mx=Math.max(0.005,...bkQ.flatMap(r=>[r.t,r.i,r.r]).filter(v=>v!=null))*1.1,X=i=>padL+gw*i+gw/2,Y=v=>padT+chH-chH*v/mx;
   let s='';for(let i=0;i<=4;i++){const v=mx/4*i;s+=`<line class="gl" x1="${padL}" x2="${W-padR}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${padL-6}" y="${Y(v)+4}" text-anchor="end">${(v*100).toFixed(1)}%</text>`}
-  s+=`<line x1="${padL}" x2="${W-padR}" y1="${Y(BK_FIXED)}" y2="${Y(BK_FIXED)}" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${W-padR}" y="${Y(BK_FIXED)-6}" text-anchor="end" style="fill:#22c55e;font-weight:600">1.6%</text>`;
   const bw=Math.max(4,Math.min(26,gw*.45));
   bkQ.forEach((r,i)=>{if(r.t!=null)s+=`<rect x="${X(i)-bw/2}" y="${Y(r.t)}" width="${bw}" height="${Y(0)-Y(r.t)}" rx="4" fill="#7c3aed" opacity=".22"/>`});
   const line=(k,c,w)=>{let d='',st=false;bkQ.forEach((r,i)=>{if(r[k]==null){st=false;return}d+=`${st?'L':'M'}${X(i)},${Y(r[k])}`;st=true});return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`+bkQ.map((r,i)=>r[k]==null?'':`<circle cx="${X(i)}" cy="${Y(r[k])}" r="3.5" fill="${c}"/>`).join('')};
   s+=line('i','#3b82f6',2)+line('r','#f59e0b',2)+line('t','#7c3aed',2.8);
   const every=Math.ceil(n/(W/(small?44:62)));
-  bkQ.forEach((r,i)=>{if(i%every===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(r.l.replace('-20',"'"))}</text>`;s+=`<rect class="hit" x="${padL+gw*i}" y="${padT}" width="${gw}" height="${chH}" data-bki="${i}"/>`});
+  bkQ.forEach((r,i)=>{if(i%every===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(r.l)}</text>`;s+=`<rect class="hit" x="${padL+gw*i}" y="${padT}" width="${gw}" height="${chH}" data-bki="${i}"/>`});
   bkSvg.innerHTML=s;
 }
 new ResizeObserver(bkDraw).observe(bkSvg);
 bkSvg.addEventListener('mousemove',e=>{const h=e.target.closest('rect.hit'),tip=$('bkTip');if(!h){tip.hidden=true;return}const r=bkQ[+h.dataset.bki];if(!r){tip.hidden=true;return}
   const f=v=>v==null?'—':(v*100).toFixed(2)+'%';
   tip.innerHTML=`<h4>${esc(r.l)}<span>${esc(r.q)}</span></h4><div class="r"><span><i style="background:#7c3aed"></i>Total</span><b>${f(r.t)}</b></div><div class="r"><span><i style="background:#3b82f6"></i>Ingram</span><b>${f(r.i)}</b></div><div class="r"><span><i style="background:#f59e0b"></i>Redington</span><b>${f(r.r)}</b></div>
-    <div class="pb"><div class="pt">Amounts</div><div class="r"><span>Revenue</span><b>₹${short(r.ir+r.rr)}</b></div><div class="r"><span>Backend CN</span><b>₹${short(r.ic+r.rc)}</b></div><div class="r"><span>Expected 1.6%</span><b>₹${short((r.ir+r.rr)*BK_FIXED)}</b></div></div>`;
+    <div class="pb"><div class="pt">Amounts</div><div class="r"><span>Revenue</span><b>₹${short(r.ir+r.rr)}</b></div><div class="r"><span>Backend CN</span><b>₹${short(r.bc)}</b></div><div class="r"><span>Quarterly CN</span><b>₹${short(r.qc)}</b></div><div class="r"><span>Total CN</span><b>₹${short(r.ic+r.rc)}</b></div></div>`;
   tip.hidden=false;const b=bkSvg.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=e.clientX-b.left+16;if(x+tw>b.width)x=e.clientX-b.left-tw-16;tip.style.left=x+'px';tip.style.top=Math.max(0,Math.min(e.clientY-b.top-th/2,b.height-th))+'px'});
 bkSvg.addEventListener('mouseleave',()=>{$('bkTip').hidden=true});
 function renderBk(){bkWorking();bkDashboard();if(Object.keys(bkPend.files).length)bkReview()}
