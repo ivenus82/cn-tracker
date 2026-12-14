@@ -427,6 +427,22 @@ small.was{color:#d97706}small.same{color:var(--mut);font-weight:500}small.new{co
 body.bkm-open{overflow:hidden}
 body.bkm-open #msg{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;box-shadow:0 10px 30px rgb(0 0 0/.3)}
 @media (max-width:700px){.bkmodal{padding:10px}.bkmbox{padding:12px;border-radius:16px}}
+.bkt4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;padding:4px 20px 16px}
+.bkt{background:var(--soft);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:5px}
+.bkt.hl{background:color-mix(in srgb,var(--vio) 16%,var(--soft));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vio) 35%,transparent)}
+.bkt.hl .tl,.bkt.hl .tv{color:var(--vio)}
+.bkt .tl{font-size:12.5px;color:var(--mut);font-weight:500}.bkt .tv{font-size:26px;font-weight:700;line-height:1.15;margin-bottom:4px}
+.bkt .tr{display:flex;align-items:center;gap:7px;font-size:12.5px}.bkt .tr span{color:var(--mut)}.bkt .tr b{margin-left:auto;font-weight:500}
+i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px;flex:none}
+.bkqt{width:100%;border-collapse:collapse}.bkqt th,.bkqt td{white-space:nowrap}
+.bkqt td{border-top:0;padding-top:8px;padding-bottom:8px}
+.bkqt tr.bkf td{border-top:1px solid var(--line)}
+.bkqt td.mo{vertical-align:top;font-size:14.5px;padding-top:10px}
+.bkqt td.mo .xdel.sm{display:block;margin-top:6px;min-height:22px;padding:0 7px;font-size:11px}
+.bkqt small{color:var(--mut);font-size:11.5px}.bkqt .mut{color:var(--mut)}
+.bkqt tr.bktot td{font-weight:700}
+.bkqt tr.bkqg td{background:var(--soft)}
+.bkqt .dn{font-weight:500}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -587,16 +603,9 @@ body.bkm-open #msg{position:fixed;top:14px;left:50%;transform:translateX(-50%);z
       </div>
     </div>
     <div class="card tcard" style="margin-top:16px">
-      <div class="ch"><div><h2><span class="bknum">1</span>Backend CN Working</h2><p class="cap" style="margin:0" id="bkWCap"></p></div><button type="button" id="bkExport">Export Excel (3 sheets)</button></div>
-      <div class="scroll"><table class="stack bkw" id="bkWorkM"></table></div>
-    </div>
-    <div class="card tcard" style="margin-top:16px">
-      <div class="ch"><div><h2><span class="bknum">2</span>Quarterly CN Working</h2><p class="cap" style="margin:0"><span id="bkQ2Cap"></span> · Quarterly CN on the quarter's total revenue</p></div></div>
-      <div class="scroll"><table class="stack bkw" id="bkWorkQ"></table></div>
-    </div>
-    <div class="card tcard" style="margin-top:16px">
-      <div class="ch"><div><h2><span class="bknum">3</span>Total Working</h2><p class="cap" style="margin:0"><span id="bkQ3Cap"></span> · Backend CN + Quarterly CN together</p></div></div>
-      <div class="scroll"><table class="stack bkw" id="bkWorkT"></table></div>
+      <div class="ch"><div><h2 id="bkWTitle"></h2><p class="cap" style="margin:0" id="bkWCap"></p></div><button type="button" id="bkExport">Export Excel</button></div>
+      <div class="bkt4" id="bkTiles"></div>
+      <div class="scroll"><table class="bkqt" id="bkQTab"></table></div>
     </div>
    </div>
   </section>
@@ -1057,6 +1066,36 @@ $('bkSave').addEventListener('click',async()=>{
 
 /* ---------- working table ---------- */
 let bkX={},bkSel=null;
+function bkWorkView(mm,r){                                   // popup layout: 4 tiles + month/disti table, ₹ Cr
+  r=r||{ingCN:0,redCN:0};const q=bkSel||'';
+  const cr=v=>(v/1e7).toFixed(2),P=(c,v)=>c>0&&v>0?(c/v*100).toFixed(2)+'%':'—',dash='<span class="mut">—</span>';
+  const dd=s=>String(s||'').split(/,\s*/).filter(Boolean).map(x=>{const d=new Date(x+'T00:00:00Z');return isNaN(d)?x:d.toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short'}).replace(' ','-')}).join(', ');
+  const S=k=>mm.reduce((s,m)=>s+m[k],0),I={rev:S('ingRev'),b:S('ingCN'),q:r.ingCN},Rd={rev:S('redRev'),b:S('redCN'),q:r.redCN};
+  const T={rev:I.rev+Rd.rev,b:I.b+Rd.b,q:I.q+Rd.q};
+  const ml=bkQMonths(q).map(m=>m.label),yr=ml[0]?.slice(-4)||'';
+  $('bkWTitle').innerHTML=mm.length||T.q?`${esc(q)} · ${ml.length?esc(ml[0].slice(0,3)+'–'+ml.at(-1).slice(0,3)+' '+yr):''}`:esc(q);
+  $('bkWCap').textContent='₹ Cr · excl. Demo and Apple Protect';
+  const dot=c=>`<i class="dq" style="background:${c}"></i>`,CI='#3b82f6',CR='#22c55e';
+  const tile=(lab,tot,iv,rv,cn,hl)=>`<div class="bkt${hl?' hl':''}"><div class="tl">${lab}${cn?` · ${P(tot,T.rev)}`:''}</div><div class="tv">${cr(tot)}</div>
+    <div class="tr">${dot(CI)}<span>Ingram</span><b>${cr(iv)}${cn?' · '+P(iv,I.rev):''}</b></div><div class="tr">${dot(CR)}<span>Redington</span><b>${cr(rv)}${cn?' · '+P(rv,Rd.rev):''}</b></div></div>`;
+  $('bkTiles').innerHTML=mm.length||T.q?tile('Revenue',T.rev,I.rev,Rd.rev,false)+tile('Backend CN',T.b,I.b,Rd.b,true)+tile('Quarterly CN',T.q,I.q,Rd.q,true)+tile('Total CN',T.b+T.q,I.b+I.q,Rd.b+Rd.q,true,true):'';
+  const del=k=>k&&ROLE==='Admin'?`<button type="button" class="xdel sm" data-bkdel="${esc(k)}" title="Delete this row">✕</button>`:'';
+  const line=(first,name,c,sub,v,b,qc,cls='')=>`<tr class="${cls}">${first}<td>${c?dot(c):''}<span class="dn">${name}</span>${sub?`<small> · ${sub}</small>`:''}</td><td class="num">${cr(v)}</td><td class="num">${cr(b)}</td><td class="num">${P(b,v)}</td><td class="num">${qc==null?dash:cr(qc)}</td><td class="num">${qc==null?dash:P(qc,v)}</td><td class="num">${cr(b+(qc||0))}</td><td class="num">${P(b+(qc||0),v)}</td></tr>`;
+  let body='';
+  for(const m of mm){
+    const fc=`<td rowspan="3" class="mo"><b>${esc(m.label.replace('-20','-'))}</b>${del(m.key)}</td>`;
+    body+=line(fc,'Ingram',CI,m.ingCN>0?'CN '+dd(m.ingCNDates):'CN pending',m.ingRev,m.ingCN,null,'bkf')
+      +line('','Redington',CR,m.redCN>0?'CN '+dd(m.redCNDates):'CN pending',m.redRev,m.redCN,null)
+      +line('','<b>Total</b>','',' ',m.ingRev+m.redRev,m.ingCN+m.redCN,null,'bktot').replace('<small> ·  </small>','');
+  }
+  if(mm.length||T.q){
+    const fc=`<td rowspan="3" class="mo"><b>${esc(q)}</b>${del(r.key)}</td>`;
+    body+=line(fc,'Ingram',CI,I.q>0?'Qtr CN '+dd(r.ingCNDates):'',I.rev,I.b,I.q,'bkf bkqg')
+      +line('','Redington',CR,Rd.q>0?'Qtr CN '+dd(r.redCNDates):'',Rd.rev,Rd.b,Rd.q,'bkqg')
+      +line('','<b>Total</b>','','',T.rev,T.b,T.q,'bktot bkqg');
+  }
+  $('bkQTab').innerHTML=body?`<thead><tr><th>Month</th><th>Distributor</th><th class="num">Revenue</th><th class="num">Backend CN</th><th class="num">%</th><th class="num">Qtr CN</th><th class="num">%</th><th class="num">Total CN</th><th class="num">%</th></tr></thead><tbody>${body}</tbody>`:`<tbody><tr><td class="empty">No data for ${esc(q)} yet — upload the files above.</td></tr></tbody>`;
+}
 function bkQMonths(q){                                       // Apple months of quarter q, e.g. Q3'26
   const fy=2000+Number(q.slice(-2)),out={};
   for(let t=lastSatSep(fy-1)+864e5;t<=lastSatSep(fy);t+=7*864e5){const p=applePeriod(t);if(p.qtr===q&&!out[p.label])out[p.label]={label:p.label,qtr:p.qtr,start:p.start}}
@@ -1107,10 +1146,8 @@ function bkWorking(){
     if(qs.length>1)row('gt','','Grand Total',G);
     return{html:qs.length?head(mode==='m'?'Month':'Quarter',mode==='q'?'Qtr CN':'CN')+`<tbody>${L.join('')}</tbody>`:'<tbody><tr><td class="empty">No backend data yet — upload the files above.</td></tr></tbody>',X};
   }
-  bkX={};for(const [mode,id] of [['m','bkWorkM'],['q','bkWorkQ'],['t','bkWorkT']]){const b=build(mode);$(id).innerHTML=b.html;bkX[mode]=b.X}
-  const sm=ms.filter(m=>qs.includes(m.qtr));
-  $('bkWCap').textContent=sm.length?`${bkSel==='ALL'?'All quarters':bkSel} · ${sm.length} months · ${sm[0].label} to ${sm.at(-1).label} · revenue excludes Demo and Apple Protect`:'';
-  for(const id of['bkQ2Cap','bkQ3Cap'])$(id).textContent=bkSel==='ALL'?'All quarters':bkSel||'';
+  bkX={};for(const mode of ['m','q','t'])bkX[mode]=build(mode).X;
+  bkWorkView(ms.filter(m=>m.qtr===bkSel),rb.find(r=>r.qtr===bkSel));
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bkdel]');if(!b)return;
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete?';setTimeout(()=>{b.dataset.armed='';b.textContent='✕'},3000);return}
