@@ -1670,7 +1670,10 @@ $('bExp').addEventListener('click',()=>{if(!dl||!window.XLSX){say('Download not 
 
 /* storage: Google Sheet via Apps Script web app, with per-user login */
 const CK='cn_tracker_conn_v1',SK='cn_tracker_session_v1';
+/* ▼ Paste your Apps Script web app URL (ends with /exec) between the quotes — then every user connects automatically */
+const DEFAULT_URL='https://script.google.com/macros/s/AKfycbw0hQIWALSmwndEnMwAaD5EgKK6teDzCQ6Jptk_PvlafKq2wUcpkgYRDBG6fjmhINhygA/exec';
 let CFG={};try{CFG=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
+if(!CFG.url&&DEFAULT_URL)CFG.url=DEFAULT_URL;
 let SES=null;try{SES=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
 const connected=()=>!!CFG.url;
 const loggedIn=()=>!!(SES&&SES.token);
@@ -1732,7 +1735,7 @@ function applyUser(){
 }
 function showLogin(msg){
   $('login').hidden=false;$('l_err').textContent=msg||'';
-  if(!connected())$('l_err').textContent='First set the Google Script URL in Connection settings.';
+  if(!connected())$('l_err').textContent='This tool is not connected yet. Ask your admin for the link, or open Connection settings.';
   setTimeout(()=>$('l_user').focus(),50);
 }
 function endSession(msg){SES=null;saveSes();deals=[];fileCache.clear();closeForm(true);render();applyUser();showLogin(msg)}
