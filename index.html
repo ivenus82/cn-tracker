@@ -443,6 +443,16 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .bkqt tr.bktot td{font-weight:700}
 .bkqt tr.bkqg td{background:var(--soft)}
 .bkqt .dn{font-weight:500}
+.gapr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px;margin:16px 0 4px}
+.gapn{font-weight:600;font-size:14px;display:flex;align-items:center}.gapn i,.gapl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.gapb{grid-column:1/3;height:30px;background:var(--soft);border-radius:8px;display:flex;overflow:hidden}
+.gapb i{height:100%;flex:none}
+.gapb em{flex:none;height:100%;box-sizing:border-box;border:1.5px dashed color-mix(in srgb,var(--mut) 70%,transparent);border-radius:0 8px 8px 0;display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden}
+.gapv{text-align:right;font-size:16px}
+.gaps{grid-column:1/3;color:var(--mut);font-size:11.5px;margin-top:-2px}
+.gapl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--mut)}.gapl .sc{margin-left:auto}
+.gaph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#bkGapQ{width:auto;min-height:34px;padding:4px 30px 4px 10px;font-size:13px;font-weight:600}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -569,14 +579,14 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
         <div class="fig"><svg id="bkSvg" role="img" aria-label="Backend percent by month"></svg><div id="bkTip" class="qtip" hidden></div></div>
       </div>
       <div class="card">
-        <h2>Disti comparison</h2><p class="cap">Selected year</p>
+        <div class="gaph"><h2>Where the gap is</h2><select id="bkGapQ" aria-label="Quarter"></select></div><p class="cap">CN % of revenue = monthly + quarterly</p>
         <div id="bkDisti"></div>
       </div>
     </div>
     <div class="bkrow">
       <div class="card tcard">
         <div class="ch"><div><h2>Backend working by quarter</h2><p class="cap" style="margin:0" id="bkQCap">Click a quarter to see its months · double-click to upload its files</p></div>
-          <div class="bkseg" role="tablist"><button type="button" data-bkm="m" class="on">Backend CN</button><button type="button" data-bkm="q">Quarterly CN</button><button type="button" data-bkm="t">Total</button></div></div>
+          <div class="bkseg" role="tablist"><button type="button" data-bkm="m">Backend CN</button><button type="button" data-bkm="q">Quarterly CN</button><button type="button" data-bkm="t" class="on">Total</button></div></div>
         <div class="scroll"><table class="bkq" id="bkQT"></table></div>
       </div>
     </div>
@@ -1165,7 +1175,7 @@ $('bkExport').addEventListener('click',async()=>{
 });
 
 /* ---------- dashboard ---------- */
-let bkQData={ms:[],rb:[]},bkMode='m';const bkOpen=new Set();
+let bkQData={ms:[],rb:[]},bkMode='t';const bkOpen=new Set();
 function bkQView(){
   const {ms,rb}=bkQData,mode=bkMode,P=(c,r)=>r?(c/r*100).toFixed(2)+'%':'–';
   const fy=$('bkFy').value,st={};
@@ -1218,13 +1228,22 @@ function bkDashboard(){
     return{l:q,q:mm.length+' month'+(mm.length===1?'':'s'),ir,rr,ic,rc,bc,qc:r.ingCN+r.redCN,t:ir+rr?(ic+rc)/(ir+rr):null,i:ir?ic/ir:null,r:rr?rc/rr:null}});
   spark('bkSpDue',bkQ.map(r=>r.qc));
   bkDraw();
-  // disti comparison
-  const D=[['Ingram','ingRev','ingCN','#3b82f6'],['Redington','redRev','redCN','#f59e0b']].map(([n,rk,ck,c])=>{const r=ms.reduce((s,m)=>s+m[rk],0),b=ms.reduce((s,m)=>s+m[ck],0),qc=rb.reduce((s,q)=>s+q[ck],0);return{n,r,x:b+qc,b,qc,c}});
-  const mxp=Math.max(...D.map(d=>d.r?d.x/d.r:0))||1;
-  const tr=D.reduce((s,d)=>s+d.r,0)||1;
-  $('bkDisti').innerHTML=D.map(d=>`<div class="bkd"><div class="bkdh"><span><i style="background:${d.c}"></i><b>${d.n}</b></span><em>${d.r?(d.x/d.r*100).toFixed(2):'0.00'}%</em></div>
-    <div class="bkdg"><div><small>Revenue</small><b>₹${short(d.r)}</b><span>${pct(d.r/tr)} share</span></div><div><small>Backend CN</small><b>₹${short(d.x)}</b><span>Monthly ₹${short(d.b)} + Qtr ₹${short(d.qc)}</span></div></div>
-    <div class="stackbar" style="height:8px"><i style="width:${d.r?d.x/d.r/mxp*100:0}%;background:${d.c}"></i></div></div>`).join('');
+  // where the gap is — latest quarter with data
+  const gqs=[...new Set([...ms.map(m=>m.qtr),...rb.filter(r=>r.ingCN||r.redCN).map(r=>r.qtr)])].sort((a,b)=>{const s=q=>(ms.find(m=>m.qtr===q)||rb.find(r=>r.qtr===q)).start||'';return s(a).localeCompare(s(b))});
+  const gs=$('bkGapQ'),gq=gqs.includes(gs.value)?gs.value:gqs.at(-1);
+  gs.innerHTML=[...gqs].reverse().map(q=>`<option${q===gq?' selected':''}>${esc(q)}</option>`).join('');gs.hidden=!gqs.length;
+  if(!gq){$('bkDisti').innerHTML='<p class="note">No backend data yet.</p>'}else{
+    const gm=ms.filter(m=>m.qtr===gq),gr=rb.find(r=>r.qtr===gq)||{ingCN:0,redCN:0};
+    const D=[['Ingram','ingRev','ingCN','#3b82f6'],['Redington','redRev','redCN','#f59e0b']].map(([n,rk,ck,c])=>{const r=gm.reduce((s,m)=>s+m[rk],0),b=gm.reduce((s,m)=>s+m[ck],0),q=gr[ck]||0;return{n,c,r,b,q,bp:r?b/r*100:0,qp:r?q/r*100:0}});
+    const anyQ=D.some(d=>d.qp>0),estQ=Math.max(...D.map(d=>d.qp));
+    const top=Math.max(...D.map(d=>d.bp+(d.qp||(anyQ&&d.r?estQ:0))),0.1),sc=Math.ceil(top/0.4)*0.4,w=v=>(v/sc*100).toFixed(2)+'%';
+    $('bkDisti').innerHTML=D.map(d=>{const pend=anyQ&&d.r&&!d.qp;
+      return`<div class="gapr"><div class="gapn"><i style="background:${d.c}"></i>${d.n}</div>
+        <b class="gapv">${(d.bp+d.qp).toFixed(2)}%</b>
+        <div class="gapb" title="Monthly ${d.bp.toFixed(2)}% + Quarterly ${d.qp.toFixed(2)}%"><i style="width:${w(d.bp)};background:${d.c}"></i>${d.qp?`<i style="width:${w(d.qp)};background:${d.c};opacity:.45"></i>`:''}${pend?`<em style="width:${w(estQ)};color:${d.c}">Qtr CN pending</em>`:''}</div>
+        <small class="gaps">₹${short(d.r)} revenue · Monthly ${d.bp.toFixed(2)}% + Qtr ${d.qp.toFixed(2)}%</small></div>`}).join('')+
+      `<div class="gapl"><span><i style="background:var(--mut)"></i>Monthly CN</span><span><i style="background:var(--mut);opacity:.45"></i>Quarterly CN</span><span class="sc">Scale 0–${sc.toFixed(1)}%</span></div>`;
+  }
   bkQData={ms,rb};bkQView();
 }
 document.addEventListener('change',async e=>{const i=e.target.closest('input[data-ach]');if(!i)return;
@@ -1232,6 +1251,7 @@ document.addEventListener('change',async e=>{const i=e.target.closest('input[dat
   try{await call({action:'bkUpsert',items:[{key:q+'-REB',data:{kind:'qrebate',label:q+' quarterly rebate',qtr:q,start:m?m.start:'',achievement:v}}]});say(`${q} achievement saved.`);await refresh(true)}
   catch(err){say('Save failed: '+err.message,true)}});
 $('bkFy').addEventListener('change',bkDashboard);
+$('bkGapQ').addEventListener('change',bkDashboard);
 
 /* backend % chart */
 const bkSvg=$('bkSvg');
