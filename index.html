@@ -670,8 +670,8 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
     <div class="kpis">
       <div class="kpi g1"><div class="top"><span class="l">Purchase Revenue</span><span class="badge" id="bkRevS">–</span></div><div class="bot"><div><div class="s">Ingram + Redington</div><div class="n" id="bkRev">–</div></div><svg class="sp" id="bkSpRev" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
       <div class="kpi g2"><div class="top"><span class="l">Backend CN Received</span><span class="badge" id="bkCnS">–</span></div><div class="bot"><div><div class="s">Monthly + quarterly rebate</div><div class="n" id="bkCn">–</div></div><svg class="sp" id="bkSpCn" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
-      <div class="kpi g4"><div class="top"><span class="l">Backend %</span><span class="badge" id="bkPctS">–</span></div><div class="bot"><div><div class="s">CN ÷ revenue</div><div class="n" id="bkPct">–</div></div><svg class="sp" id="bkSpPct" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
-      <div class="kpi g3"><div class="top"><span class="l">Quarterly CN</span><span class="badge" id="bkDueS">–</span></div><div class="bot"><div><div class="s">Quarter-end CN received</div><div class="n" id="bkDue">–</div></div><svg class="sp" id="bkSpDue" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
+      <div class="kpi g4"><div class="top"><span class="l">Backend CN %</span><span class="badge" id="bkPctS">–</span></div><div class="bot"><div><div class="s">Monthly backend CN ÷ revenue</div><div class="n" id="bkPct">–</div></div><svg class="sp" id="bkSpPct" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
+      <div class="kpi g3"><div class="top"><span class="l">Quarterly CN %</span><span class="badge" id="bkDueS">–</span></div><div class="bot"><div><div class="s">Quarterly CN ÷ revenue</div><div class="n" id="bkDue">–</div></div><svg class="sp" id="bkSpDue" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
     </div>
     <div class="grid">
       <div class="card">
@@ -1376,14 +1376,14 @@ function bkDashboard(){
   const last=[...ms].reverse().find(m=>m.ingCN+m.redCN>0);
   $('bkRev').textContent='₹'+bkS(rev);$('bkRevS').textContent=`${ms.length} months`;
   $('bkCn').textContent='₹'+bkS(cn);$('bkCnS').textContent=cnR?`₹${bkS(cnR)} rebate`:`${ms.filter(m=>m.ingCN+m.redCN>0).length} months`;
-  $('bkPct').textContent=rev?(cn/rev*100).toFixed(1)+'%':'–';$('bkPctS').textContent=last?`${last.label}: ${((last.ingCN+last.redCN)/(last.ingRev+last.redRev)*100).toFixed(1)}%`:'–';
-  $('bkDue').textContent='₹'+bkS(cnR);$('bkDueS').textContent=rev?`${(cnR/rev*100).toFixed(1)}% of revenue`:'–';
+  $('bkPct').textContent=rev?(cnM/rev*100).toFixed(1)+'%':'–';$('bkPctS').textContent=last?`${last.label}: ${((last.ingCN+last.redCN)/(last.ingRev+last.redRev)*100).toFixed(1)}%`:'–';
+  $('bkDue').textContent=rev?(cnR/rev*100).toFixed(1)+'%':'–';$('bkDueS').textContent=rev?`${(cnR/rev*100).toFixed(1)}% of revenue`:'–';
   spark('bkSpRev',ms.map(m=>m.ingRev+m.redRev));spark('bkSpCn',ms.map(m=>m.ingCN+m.redCN));
   spark('bkSpPct',ms.map(m=>{const r=m.ingRev+m.redRev;return r?(m.ingCN+m.redCN)/r:0}));
   bkQ=[...new Set(ms.map(m=>m.qtr))].map(q=>{const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q)||{ingCN:0,redCN:0},S=k=>mm.reduce((s,m)=>s+m[k],0);
     const ir=S('ingRev'),rr=S('redRev'),bc=S('ingCN')+S('redCN'),ic=S('ingCN')+r.ingCN,rc=S('redCN')+r.redCN;
     return{l:q,q:mm.length+' month'+(mm.length===1?'':'s'),ir,rr,ic,rc,bc,qc:r.ingCN+r.redCN,t:ir+rr?(ic+rc)/(ir+rr):null,i:ir?ic/ir:null,r:rr?rc/rr:null}});
-  spark('bkSpDue',bkQ.map(r=>r.qc));
+  spark('bkSpDue',bkQ.map(r=>r.ir+r.rr?r.qc/(r.ir+r.rr):0));
   bkDraw();
   // where the gap is — latest quarter with data
   const gqs=[...new Set([...ms.map(m=>m.qtr),...rb.filter(r=>r.ingCN||r.redCN).map(r=>r.qtr)])].sort((a,b)=>{const s=q=>(ms.find(m=>m.qtr===q)||rb.find(r=>r.qtr===q)).start||'';return s(a).localeCompare(s(b))});
