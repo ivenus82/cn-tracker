@@ -584,6 +584,8 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .mpan .mall{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;margin-bottom:4px}
 .mft{display:flex;justify-content:space-between;gap:8px;padding:6px 4px 2px;border-top:1px solid var(--line);margin-top:4px;position:sticky;bottom:-6px;background:var(--card)}
 .mft button{min-height:32px;font-size:12.5px;padding:0 12px}
+.pill .pdl{min-height:0;width:24px;height:24px;padding:0;display:inline-grid;place-items:center;border-radius:7px;margin-left:2px;background:var(--card);border:1px solid var(--line);box-shadow:none;color:var(--vio)}
+.pill .pdl:hover{background:var(--vioS)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1196,7 +1198,7 @@ $('bkFile').addEventListener('change',async e=>{
       for(const m of Object.values(o.months)){const p=bkPend.months[m.label]??={qtr:m.qtr,start:m.start};p[rk]=m.amt}
       for(const [l,p] of Object.entries(bkPend.months))if(p.ingRev==null&&p.redRev==null)delete bkPend.months[l];}
     if(bkPend.cn.length)bkAutoMap();
-    bkSummary(box,o);bkReview();
+    (bkPend.raw??={})[kind]=f;bkSummary(box,o);bkReview();
   }catch(err){box.querySelector('.ups').innerHTML=`<div class="pendv">${esc(err.message||String(err))}</div>`}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bkf]');if(b){$('bkFile').dataset.kind=b.dataset.bkf;$('bkFile').click()}});
@@ -1212,13 +1214,21 @@ $('bkSave').addEventListener('click',async()=>{
     else{const m=all[a.target];put(a.target,{kind:'month',label:a.target,qtr:m.qtr,start:m.start,[ck]:Math.round(a.total*100)/100,[dk]:a.dates.join(', ')})}}
   const list=Object.values(items);if(!list.length){say('Nothing to save.',true);return}
   const btn=$('bkSave');btn.disabled=true;btn.textContent='Saving…';
-  try{await call({action:'bkUpsert',items:list});say(`Saved ${list.length} row${list.length>1?'s':''} to Backend sheet.`);$('bkDiscard').click();bkUpOpen=false;await refresh(true);bkStep(3)}
+  try{await call({action:'bkUpsert',items:list});const raws=Object.entries(bkPend.raw||{}),q=bkSel;let up=0,fail=[];
+    for(const [k,f] of raws){btn.textContent=`Saving files to Drive ${++up}/${raws.length}…`;
+      try{const j=await call({action:'bkFile',qtr:q,kind:k,name:f.name,mime:f.type||'application/octet-stream',data:await toB64(f)});
+        const L=bkFileList[q]||[];bkFileList[q]=[...L.filter(x=>x.kind!==k),j.file]}catch(err){fail.push(BK_FNAME[k])}}
+    say(`Saved ${list.length} row${list.length>1?'s':''} to Backend sheet`+(raws.length?(fail.length?` · Drive upload failed: ${fail.join(', ')}`:` · ${raws.length} file${raws.length>1?'s':''} saved to Drive`):'')+'.',!!fail.length);
+    $('bkDiscard').click();bkUpOpen=false;await refresh(true);bkStep(3)}
   catch(err){say('Save failed: '+(err?.message||'error'),true)}
   btn.disabled=false;btn.textContent='Save to Google Sheet';
 });
 
 /* ---------- working table ---------- */
 let bkX={},bkSel=null,bkUpOpen=null;
+const BK_FNAME={red:'Redington billing',ing:'Ingram billing',cn:'Backend CN',qcn:'Quarterly CN'},bkFileList={};
+async function bkLoadFiles(q){try{const j=await call({action:'bkFiles',qtr:q});bkFileList[q]=j.files||[];if(bkSel===q)bkStatus()}catch(e){bkFileList[q]=bkFileList[q]||[]}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bkdl]');if(b)downloadFile(b.dataset.bkdl,b.dataset.name,null)});
 function bkStep(n){document.querySelectorAll('#bkSteps span').forEach(s=>{const k=+s.dataset.s;s.className=k<n?'done':k===n?'on':''})}
 $('bkUpTgl').addEventListener('click',()=>{bkUpOpen=$('bkUpCard').hidden;bkStatus()});
 const bkFM=document.createElement('div');bkFM.className='mmenu fm';bkFM.setAttribute('role','menu');document.body.appendChild(bkFM);
@@ -1231,7 +1241,9 @@ $('vBkWork').addEventListener('scroll',bkFMClose);addEventListener('resize',bkFM
 function bkStatus(){                                         // file pills, last update, CN checklist, upload card state
   const q=bkSel,ms=bkQMonths(q).map(g=>bkRows().find(r=>r.kind==='month'&&r.label===g.label)||{...g,ingRev:0,redRev:0,ingCN:0,redCN:0});
   const rb=bkRows().find(r=>r.kind==='qrebate'&&r.qtr===q)||{ingCN:0,redCN:0},n=ms.length;
-  const cnt=f=>ms.filter(f).length,pill=(lab,got,tot)=>`<span class="pill ${got>=tot&&tot?'ok':got?'part':'none'}"><i>${got>=tot&&tot?'✓':got?'!':'○'}</i>${lab}<b>${got}/${tot}</b></span>`;
+  const fl=bkFileList[q]||[],fk={red:'Redington billing',ing:'Ingram billing',cn:'Backend CN',qcn:'Quarterly CN'};
+  const cnt=f=>ms.filter(f).length,pill=(lab,got,tot)=>{const k=Object.keys(fk).find(x=>fk[x]===lab),f=fl.find(x=>x.kind===k);
+    return`<span class="pill ${got>=tot&&tot?'ok':got?'part':'none'}"><i>${got>=tot&&tot?'✓':got?'!':'○'}</i>${lab}<b>${got}/${tot}</b>${f?`<button type="button" class="pdl" data-bkdl="${esc(f.id)}" data-name="${esc(f.name)}" title="Download ${esc(f.name)} · saved ${esc(new Date(+f.updated).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}))}" aria-label="Download ${esc(lab)} file"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></button>`:''}</span>`};
   const cnTot=cnt(m=>m.ingRev>0)+cnt(m=>m.redRev>0),cnGot=cnt(m=>m.ingRev>0&&m.ingCN>0)+cnt(m=>m.redRev>0&&m.redCN>0);
   const qTot=(ms.some(m=>m.ingRev>0)?1:0)+(ms.some(m=>m.redRev>0)?1:0),qGot=(rb.ingCN>0?1:0)+(rb.redCN>0?1:0);
   $('bkStat').innerHTML=pill('Redington billing',cnt(m=>m.redRev>0),n)+pill('Ingram billing',cnt(m=>m.ingRev>0),n)+pill('Backend CN',cnGot,cnTot)+pill('Quarterly CN',qGot,qTot);
@@ -1318,7 +1330,7 @@ function bkOpenModal(q){
   bkSel=q;$('bkDiscard').click();const ms=bkQMonths(q);
   $('bkMTitle').textContent=q+(ms.length?' · '+ms[0].label.slice(0,3)+'–'+ms.at(-1).label.slice(0,3)+' '+ms.at(-1).label.slice(-4):'');
   $('bkMChips').innerHTML=ms.map(m=>`<span>${esc(m.label)}</span>`).join('')+'<em>₹ Cr · excl. Demo and Apple Protect</em>';bkUpOpen=null;
-  $('vBkWork').hidden=false;document.body.classList.add('bkm-open');bkWorking();$('vBkWork').scrollTop=0;setTimeout(()=>$('bkMClose').focus(),30);
+  $('vBkWork').hidden=false;document.body.classList.add('bkm-open');bkWorking();bkLoadFiles(q);$('vBkWork').scrollTop=0;setTimeout(()=>$('bkMClose').focus(),30);
 }
 function bkCloseModal(){if(typeof bkFMClose==='function')bkFMClose();if($('vBkWork').hidden)return;$('vBkWork').hidden=true;document.body.classList.remove('bkm-open');$('bkDiscard').click()}
 $('bkMClose').addEventListener('click',bkCloseModal);
@@ -1757,7 +1769,7 @@ $('bExp').addEventListener('click',()=>{if(!dl||!window.XLSX){say('Download not 
 /* storage: Google Sheet via Apps Script web app, with per-user login */
 const CK='cn_tracker_conn_v1',SK='cn_tracker_session_v1';
 /* ▼ Paste your Apps Script web app URL (ends with /exec) between the quotes — then every user connects automatically */
-const DEFAULT_URL='';
+const DEFAULT_URL='https://script.google.com/macros/s/AKfycbw0hQIWALSmwndEnMwAaD5EgKK6teDzCQ6Jptk_PvlafKq2wUcpkgYRDBG6fjmhINhygA/exec';
 let CFG={};try{CFG=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
 if(!CFG.url&&DEFAULT_URL)CFG.url=DEFAULT_URL;
 let SES=null;try{SES=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
