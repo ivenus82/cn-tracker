@@ -1048,6 +1048,7 @@ function openRow(d){return`<tr class="click" data-id="${esc(d.id)}"><td><b>${esc
 document.addEventListener('click',e=>{const p=e.target.closest('[data-proxy]');if(p)$(p.dataset.proxy).click()});
 $('gCN').addEventListener('click',()=>{const s=$('gCNsub'),o=s.hidden;s.hidden=!o;$('gCN').setAttribute('aria-expanded',String(o))});
 /* ================= Backend CN Tracker ================= */
+const bkS=v=>((+v||0)/1e7).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+' Cr';   // values: ₹ Cr, 2 decimals (% use 1 decimal)
 const BK_FIXED=0.016, BK_FIXED_FROM='2026-03-29';          // 1.6% fixed backend from Q3'26 (Apple April 2026)
 const BK_SLABS=[[108,0.006],[100,0.004],[90,0.004],[80,0.003],[0,0]];   // achievement % → extra quarterly rebate (100–108% assumed 0.4%)
 const BK_MON={1:['Oct','Nov','Dec'],2:['Jan','Feb','Mar'],3:['Apr','May','Jun'],4:['Jul','Aug','Sep']};
@@ -1131,19 +1132,19 @@ function bkReview(){
   if(!has)return;
   const saved={};for(const r of bkRows())if(r.kind==='month')saved[r.label]=r;
   const ls=Object.keys(bkPend.months).sort((a,b)=>bkPend.months[a].start.localeCompare(bkPend.months[b].start));
-  const cell=(n,o)=>n==null?'<span class="muted">—</span>':`₹${inr(n)}${o&&Math.round(o)!==Math.round(n)?`<small class="was">was ₹${inr(o)}</small>`:(o?'<small class="same">same as saved</small>':'<small class="new">new</small>')}`;
+  const cell=(n,o)=>n==null?'<span class="muted">—</span>':`₹${bkS(n)}${o&&Math.round(o)!==Math.round(n)?`<small class="was">was ₹${bkS(o)}</small>`:(o?'<small class="same">same as saved</small>':'<small class="new">new</small>')}`;
   $('bkRevT').innerHTML=ls.length?`<thead><tr><th>Apple Qtr</th><th>Month</th><th>Dates</th><th class="num">Ingram revenue</th><th class="num">Redington revenue</th></tr></thead><tbody>`+ls.map(l=>{const p=bkPend.months[l],o=saved[l]||{};
     const end=ymdU(Date.parse(p.start)+(['Oct','Jan','Apr','Jul'].includes(l.slice(0,3))?35:28)*864e5-864e5);
     return`<tr><td>${esc(p.qtr)}</td><td><b>${esc(l)}</b></td><td class="muted">${p.start.slice(8)}/${p.start.slice(5,7)} – ${end.slice(8)}/${end.slice(5,7)}</td><td class="num">${cell(p.ingRev,o.ingRev)}</td><td class="num">${cell(p.redRev,o.redRev)}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="muted">No revenue file in this upload.</td></tr></tbody>';
   $('bkMapWrap').hidden=!bkPend.cn.length;
   if(bkPend.cn.length){const opts=bkTargets(),qopts=opts.filter(o=>o[0].endsWith('-REB'));
-    $('bkMapT').innerHTML=`<thead><tr><th>Type</th><th>Disti</th><th>CN date</th><th class="num">CNs</th><th class="num">Total CN</th><th>Goes to</th></tr></thead><tbody>`+bkPend.cn.map((c,i)=>`<tr><td>${c.src==='qcn'?'<span class="tag warn">Quarterly</span>':'<span class="tag">Monthly</span>'}</td><td><b>${esc(c.nd)}</b></td><td>${esc(new Date(c.t).toLocaleDateString('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}))}</td><td class="num">${c.count}</td><td class="num"><b>₹${inr(c.total)}</b></td>
+    $('bkMapT').innerHTML=`<thead><tr><th>Type</th><th>Disti</th><th>CN date</th><th class="num">CNs</th><th class="num">Total CN</th><th>Goes to</th></tr></thead><tbody>`+bkPend.cn.map((c,i)=>`<tr><td>${c.src==='qcn'?'<span class="tag warn">Quarterly</span>':'<span class="tag">Monthly</span>'}</td><td><b>${esc(c.nd)}</b></td><td>${esc(new Date(c.t).toLocaleDateString('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}))}</td><td class="num">${c.count}</td><td class="num"><b>₹${bkS(c.total)}</b></td>
       <td><select data-cnmap="${i}"><option value="">— skip —</option>${(c.src==='qcn'?qopts:opts).map(([v,t])=>`<option value="${esc(v)}"${v===c.target?' selected':''}>${esc(t)}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>';}
 }
 function bkSummary(box,o){
-  const rem=o.removed.filter(r=>r[1]).map(r=>`${r[0]}: ${r[1]} rows (₹${short(r[2])})`).join(' · ');
+  const rem=o.removed.filter(r=>r[1]).map(r=>`${r[0]}: ${r[1]} rows (₹${bkS(r[2])})`).join(' · ');
   const months=o.months?Object.values(o.months).sort((a,b)=>a.start.localeCompare(b.start)):[];
-  const body=o.cn?`${o.cn.length} CN dates · ₹${short(o.cn.reduce((s,c)=>s+c.total,0))}`:`${months.length} Apple month${months.length===1?'':'s'} · ₹${short(months.reduce((s,m)=>s+m.amt,0))} (${months[0]?.label||''}${months.length>1?' → '+months.at(-1).label:''})`;
+  const body=o.cn?`${o.cn.length} CN dates · ₹${bkS(o.cn.reduce((s,c)=>s+c.total,0))}`:`${months.length} Apple month${months.length===1?'':'s'} · ₹${bkS(months.reduce((s,m)=>s+m.amt,0))} (${months[0]?.label||''}${months.length>1?' → '+months.at(-1).label:''})`;
   box.querySelector('.ups').innerHTML=`<div class="ok">✓ ${esc(o.file)}</div><div>${o.total} rows read · ${esc(body)}</div>${rem?`<div class="muted">Removed — ${esc(rem)}</div>`:''}`;
 }
 $('bkFile').addEventListener('change',async e=>{
@@ -1211,7 +1212,7 @@ function bkStatus(){                                         // file pills, last
 }
 function bkWorkView(mm,r){                                   // popup layout: 4 tiles + month/disti table, ₹ Cr
   r=r||{ingCN:0,redCN:0};const q=bkSel||'';if(q&&q!=='ALL')bkStatus();try{bkFMClose()}catch{}
-  const cr=v=>'₹'+(v/1e7).toFixed(2)+' Cr',P=(c,v)=>c>0&&v>0?(c/v*100).toFixed(2)+'%':'—',dash='<span class="mut">—</span>';
+  const cr=v=>'₹'+bkS(v),P=(c,v)=>c>0&&v>0?(c/v*100).toFixed(1)+'%':'—',dash='<span class="mut">—</span>';
   const dd=s=>String(s||'').split(/,\s*/).filter(Boolean).map(x=>{const d=new Date(x+'T00:00:00Z');return isNaN(d)?x:d.toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short'}).replace(' ','-')}).join(', ');
   const S=k=>mm.reduce((s,m)=>s+m[k],0),I={rev:S('ingRev'),b:S('ingCN'),q:r.ingCN},Rd={rev:S('redRev'),b:S('redCN'),q:r.redCN};
   const T={rev:I.rev+Rd.rev,b:I.b+Rd.b,q:I.q+Rd.q};
@@ -1226,7 +1227,7 @@ function bkWorkView(mm,r){                                   // popup layout: 4 
   const qm=bkQMonths(q),pcts=[];
   for(const m of mm){for(const [v,c] of [[m.ingRev,m.ingCN],[m.redRev,m.redCN]])if(v>0)pcts.push(c/v*100)}
   for(const d of [I,Rd])if(d.rev>0)pcts.push((d.b+d.q)/d.rev*100);
-  const sc=Math.max(0.5,Math.ceil(Math.max(0,...pcts)/0.5)*0.5),W=v=>Math.min(100,v/sc*100).toFixed(2)+'%';
+  const sc=Math.max(0.5,Math.ceil(Math.max(0,...pcts)/0.5)*0.5),W=v=>Math.min(100,v/sc*100).toFixed(1)+'%';
   const chip=(ok,txt)=>`<span class="cchip ${ok?'ok':'wait'}">${ok?'✓':'⏳'} ${esc(txt)}</span>`;
   const fmtD=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short'});
   const range=m=>{const i=qm.findIndex(x=>x.label===m.label),s=Date.parse(m.start),e=i>=0&&qm[i+1]?Date.parse(qm[i+1].start)-864e5:s+27*864e5;return fmtD(s)+' – '+fmtD(e)};
@@ -1277,7 +1278,7 @@ let bkLastClk={k:'',t:0};
 function bkOpenWorking(k){if(k==='GT')return;bkOpen.delete(k);bkQView();bkOpenModal(k.split('|')[0])}
 function bkWorking(){
   const R=bkRows(),ms=R.filter(r=>r.kind==='month').sort((a,b)=>a.start.localeCompare(b.start)),rb=R.filter(r=>r.kind==='qrebate');
-  const pp=(a,b)=>b?Math.round(a/b*10000)/100:0,p=(a,b)=>b?(a/b*100).toFixed(2)+'%':'0.00%';
+  const pp=(a,b)=>b?Math.round(a/b*10000)/100:0,p=(a,b)=>b?(a/b*100).toFixed(1)+'%':'0.0%';
   const del=k=>ROLE==='Admin'?`<td><button type="button" class="xdel" data-bkdel="${esc(k)}" title="Delete this row">✕</button></td>`:'<td></td>';
   const qsAll=[...new Set([...ms.map(m=>m.qtr),...rb.map(r=>r.qtr)])].sort((a,b)=>{const st=q=>(ms.find(m=>m.qtr===q)||rb.find(r=>r.qtr===q)).start||'';return st(a).localeCompare(st(b))});
   const qs=bkSel==='ALL'?qsAll:qsAll.filter(q=>q===bkSel);
@@ -1287,13 +1288,13 @@ function bkWorking(){
     const L=[],X=[],G={ir:0,rr:0,ic:0,rc:0};
     const row=(cls,q,l,v,extra='',tail='<td></td>',noRev=false)=>{const {ir,rr,ic,rc}=v;
       X.push([q,l.replace(/<[^>]*>/g,''),noRev?'':ir,noRev?'':rr,noRev?'':ir+rr,ic,rc,ic+rc,noRev?'':pp(ic,ir),noRev?'':pp(rc,rr),noRev?'':pp(ic+rc,ir+rr)]);
-      L.push(`<tr class="${cls}"><td>${esc(q)}</td><td><b>${esc(l)}</b>${extra}</td>`+(noRev?'<td></td><td></td><td></td>':`<td class="num">₹${inr(ir)}</td><td class="num">₹${inr(rr)}</td><td class="num">₹${inr(ir+rr)}</td>`)+`<td class="num">₹${inr(ic)}</td><td class="num">₹${inr(rc)}</td><td class="num">₹${inr(ic+rc)}</td>`+(noRev?'<td></td><td></td><td></td>':`<td class="num">${p(ic,ir)}</td><td class="num">${p(rc,rr)}</td><td class="num"><b>${p(ic+rc,ir+rr)}</b></td>`)+tail+'</tr>')};
+      L.push(`<tr class="${cls}"><td>${esc(q)}</td><td><b>${esc(l)}</b>${extra}</td>`+(noRev?'<td></td><td></td><td></td>':`<td class="num">₹${bkS(ir)}</td><td class="num">₹${bkS(rr)}</td><td class="num">₹${bkS(ir+rr)}</td>`)+`<td class="num">₹${bkS(ic)}</td><td class="num">₹${bkS(rc)}</td><td class="num">₹${bkS(ic+rc)}</td>`+(noRev?'<td></td><td></td><td></td>':`<td class="num">${p(ic,ir)}</td><td class="num">${p(rc,rr)}</td><td class="num"><b>${p(ic+rc,ir+rr)}</b></td>`)+tail+'</tr>')};
     for(const q of qs){
       const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q)||{ingCN:0,redCN:0},s={ir:0,rr:0,ic:0,rc:0};
       for(const m of mm){s.ir+=m.ingRev;s.rr+=m.redRev}
       if(mode==='q'){s.ic=r.ingCN;s.rc=r.redCN;row('',q,q+' Quarterly CN',s,r.key?`<small class="muted cnd">${esc([r.ingCNDates&&'I '+r.ingCNDates,r.redCNDates&&'R '+r.redCNDates].filter(Boolean).join(' · ')||'')}</small>`:'',r.key?del(r.key):'<td></td>')}
       else{
-        if(mode==='t'){for(const m of mm){s.ic+=m.ingCN;s.rc+=m.redCN}s.ic+=r.ingCN;s.rc+=r.redCN;row('',q,q+' Total',s,`<small class="muted cnd">Backend ₹${short(s.ic+s.rc-r.ingCN-r.redCN)} + Quarterly ₹${short(r.ingCN+r.redCN)}</small>`);for(const k in G)G[k]+=s[k];continue}
+        if(mode==='t'){for(const m of mm){s.ic+=m.ingCN;s.rc+=m.redCN}s.ic+=r.ingCN;s.rc+=r.redCN;row('',q,q+' Total',s,`<small class="muted cnd">Backend ₹${bkS(s.ic+s.rc-r.ingCN-r.redCN)} + Quarterly ₹${bkS(r.ingCN+r.redCN)}</small>`);for(const k in G)G[k]+=s[k];continue}
         for(const m of mm){row('',q,m.label,{ir:m.ingRev,rr:m.redRev,ic:m.ingCN,rc:m.redCN},cnd(m),mode==='m'?del(m.key):'<td></td>');s.ic+=m.ingCN;s.rc+=m.redCN}
         if(mode==='t'&&(r.ingCN||r.redCN)){row('reb',q,q+' Quarterly CN',{ir:0,rr:0,ic:r.ingCN,rc:r.redCN},'','<td></td>',true);s.ic+=r.ingCN;s.rc+=r.redCN}
         row('qt',q,q+' Total',s);
@@ -1324,12 +1325,12 @@ $('bkExport').addEventListener('click',async()=>{
 /* ---------- dashboard ---------- */
 let bkQData={ms:[],rb:[]},bkMode='t';const bkOpen=new Set();
 function bkQView(){
-  const {ms,rb}=bkQData,mode=bkMode,P=(c,r)=>r?(c/r*100).toFixed(2)+'%':'–';
+  const {ms,rb}=bkQData,mode=bkMode,P=(c,r)=>r?(c/r*100).toFixed(1)+'%':'–';
   const fy=$('bkFy').value,st={};
   for(const x of [...bkQuartersTillNow(),...ms,...rb]){if(!x.qtr||(fy&&'FY'+x.qtr.slice(-2)!==fy))continue;const s=x.start||'';if(!(x.qtr in st)||s<st[x.qtr])st[x.qtr]=s}
   const qs=Object.keys(st).sort((a,b)=>st[a].localeCompare(st[b]));
-  const tr=(cls,lab,ir,rr,ic,rc,attr='')=>`<tr class="${cls}"${attr}><td>${lab}</td><td class="num">${ir+rr?'₹'+inr(ir+rr):''}</td><td class="num">₹${inr(ic+rc)}</td><td class="num">${P(ic+rc,ir+rr)}</td></tr>`;
-  const sub=(ir,rr,ic,rc,showRev=true)=>`<tr class="dsub"><td><i style="background:#3b82f6"></i>Ingram</td><td class="num">${showRev?'₹'+inr(ir):''}</td><td class="num">₹${inr(ic)}</td><td class="num">${P(ic,ir)}</td></tr><tr class="dsub"><td><i style="background:#f59e0b"></i>Redington</td><td class="num">${showRev?'₹'+inr(rr):''}</td><td class="num">₹${inr(rc)}</td><td class="num">${P(rc,rr)}</td></tr>`;
+  const tr=(cls,lab,ir,rr,ic,rc,attr='')=>`<tr class="${cls}"${attr}><td>${lab}</td><td class="num">${ir+rr?'₹'+bkS(ir+rr):''}</td><td class="num">₹${bkS(ic+rc)}</td><td class="num">${P(ic+rc,ir+rr)}</td></tr>`;
+  const sub=(ir,rr,ic,rc,showRev=true)=>`<tr class="dsub"><td><i style="background:#3b82f6"></i>Ingram</td><td class="num">${showRev?'₹'+bkS(ir):''}</td><td class="num">₹${bkS(ic)}</td><td class="num">${P(ic,ir)}</td></tr><tr class="dsub"><td><i style="background:#f59e0b"></i>Redington</td><td class="num">${showRev?'₹'+bkS(rr):''}</td><td class="num">₹${bkS(rc)}</td><td class="num">${P(rc,rr)}</td></tr>`;
   const G={ir:0,rr:0,ic:0,rc:0};let body='';
   for(const q of qs){
     const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q)||{ingCN:0,redCN:0};
@@ -1342,7 +1343,7 @@ function bkQView(){
     if(!mm.length&&!(r.ingCN||r.redCN)){body+=`<tr class="dsub"><td colspan="4">No data yet — double-click ${esc(q)} to upload its files</td></tr>`;continue}
     if(mode==='q'){body+=sub(ir,rr,qc[0],qc[1]);continue}
     for(const m of mm){const k=q+'|'+m.label,o=bkOpen.has(k);body+=tr('mrow'+(o?' open':''),`<span class="car">▸</span>${esc(m.label)}`,m.ingRev,m.redRev,m.ingCN,m.redCN,` data-bkq="${esc(k)}" tabindex="0" aria-expanded="${o}"`)+(o?sub(m.ingRev,m.redRev,m.ingCN,m.redCN):'')}
-    if(mode==='t'){const k=q+'|REB',o=bkOpen.has(k);body+=`<tr class="mrow reb${o?' open':''}" data-bkq="${esc(k)}" tabindex="0" aria-expanded="${o}"><td><span class="car">▸</span>Quarterly CN</td><td class="num"><span class="muted">on ₹${short(ir+rr)}</span></td><td class="num">₹${inr(qc[0]+qc[1])}</td><td class="num">${P(qc[0]+qc[1],ir+rr)}</td></tr>`+(o?sub(ir,rr,qc[0],qc[1],false):'')}
+    if(mode==='t'){const k=q+'|REB',o=bkOpen.has(k);body+=`<tr class="mrow reb${o?' open':''}" data-bkq="${esc(k)}" tabindex="0" aria-expanded="${o}"><td><span class="car">▸</span>Quarterly CN</td><td class="num"><span class="muted">on ₹${bkS(ir+rr)}</span></td><td class="num">₹${bkS(qc[0]+qc[1])}</td><td class="num">${P(qc[0]+qc[1],ir+rr)}</td></tr>`+(o?sub(ir,rr,qc[0],qc[1],false):'')}
   }
   if(qs.length){const o=bkOpen.has('GT');body+=tr('gt'+(o?' open':''),'<span class="car">▸</span><b>Grand Total</b>',G.ir,G.rr,G.ic,G.rc,` data-bkq="GT" tabindex="0" aria-expanded="${o}"`)+(o?sub(G.ir,G.rr,G.ic,G.rc):'')}
   const cn={m:'Backend CN',q:'Quarterly CN',t:'Total CN'}[mode];
@@ -1364,10 +1365,10 @@ function bkDashboard(){
   const fy=sel.value,ms=allM.filter(m=>!fy||'FY'+m.qtr.slice(-2)===fy),rb=R.filter(r=>r.kind==='qrebate'&&(!fy||'FY'+r.qtr.slice(-2)===fy));
   const rev=ms.reduce((s,m)=>s+m.ingRev+m.redRev,0),cnM=ms.reduce((s,m)=>s+m.ingCN+m.redCN,0),cnR=rb.reduce((s,r)=>s+r.ingCN+r.redCN,0),cn=cnM+cnR;
   const last=[...ms].reverse().find(m=>m.ingCN+m.redCN>0);
-  $('bkRev').textContent='₹'+short(rev);$('bkRevS').textContent=`${ms.length} months`;
-  $('bkCn').textContent='₹'+short(cn);$('bkCnS').textContent=cnR?`₹${short(cnR)} rebate`:`${ms.filter(m=>m.ingCN+m.redCN>0).length} months`;
-  $('bkPct').textContent=rev?(cn/rev*100).toFixed(2)+'%':'–';$('bkPctS').textContent=last?`${last.label}: ${((last.ingCN+last.redCN)/(last.ingRev+last.redRev)*100).toFixed(2)}%`:'–';
-  $('bkDue').textContent='₹'+short(cnR);$('bkDueS').textContent=rev?`${(cnR/rev*100).toFixed(2)}% of revenue`:'–';
+  $('bkRev').textContent='₹'+bkS(rev);$('bkRevS').textContent=`${ms.length} months`;
+  $('bkCn').textContent='₹'+bkS(cn);$('bkCnS').textContent=cnR?`₹${bkS(cnR)} rebate`:`${ms.filter(m=>m.ingCN+m.redCN>0).length} months`;
+  $('bkPct').textContent=rev?(cn/rev*100).toFixed(1)+'%':'–';$('bkPctS').textContent=last?`${last.label}: ${((last.ingCN+last.redCN)/(last.ingRev+last.redRev)*100).toFixed(1)}%`:'–';
+  $('bkDue').textContent='₹'+bkS(cnR);$('bkDueS').textContent=rev?`${(cnR/rev*100).toFixed(1)}% of revenue`:'–';
   spark('bkSpRev',ms.map(m=>m.ingRev+m.redRev));spark('bkSpCn',ms.map(m=>m.ingCN+m.redCN));
   spark('bkSpPct',ms.map(m=>{const r=m.ingRev+m.redRev;return r?(m.ingCN+m.redCN)/r:0}));
   bkQ=[...new Set(ms.map(m=>m.qtr))].map(q=>{const mm=ms.filter(m=>m.qtr===q),r=rb.find(x=>x.qtr===q)||{ingCN:0,redCN:0},S=k=>mm.reduce((s,m)=>s+m[k],0);
@@ -1383,12 +1384,12 @@ function bkDashboard(){
     const gm=ms.filter(m=>m.qtr===gq),gr=rb.find(r=>r.qtr===gq)||{ingCN:0,redCN:0};
     const D=[['Ingram','ingRev','ingCN','#3b82f6'],['Redington','redRev','redCN','#f59e0b']].map(([n,rk,ck,c])=>{const r=gm.reduce((s,m)=>s+m[rk],0),b=gm.reduce((s,m)=>s+m[ck],0),q=gr[ck]||0;return{n,c,r,b,q,bp:r?b/r*100:0,qp:r?q/r*100:0}});
     const anyQ=D.some(d=>d.qp>0),estQ=Math.max(...D.map(d=>d.qp));
-    const top=Math.max(...D.map(d=>d.bp+(d.qp||(anyQ&&d.r?estQ:0))),0.1),sc=Math.ceil(top/0.4)*0.4,w=v=>(v/sc*100).toFixed(2)+'%';
+    const top=Math.max(...D.map(d=>d.bp+(d.qp||(anyQ&&d.r?estQ:0))),0.1),sc=Math.ceil(top/0.4)*0.4,w=v=>(v/sc*100).toFixed(1)+'%';
     $('bkDisti').innerHTML=D.map(d=>{const pend=anyQ&&d.r&&!d.qp;
       return`<div class="gapr"><div class="gapn"><i style="background:${d.c}"></i>${d.n}</div>
-        <b class="gapv">${(d.bp+d.qp).toFixed(2)}%</b>
-        <div class="gapb" title="Monthly ${d.bp.toFixed(2)}% + Quarterly ${d.qp.toFixed(2)}%"><i style="width:${w(d.bp)};background:${d.c}"></i>${d.qp?`<i style="width:${w(d.qp)};background:${d.c};opacity:.45"></i>`:''}${pend?`<em style="width:${w(estQ)};color:${d.c}">Qtr CN pending</em>`:''}</div>
-        <small class="gaps">₹${short(d.r)} revenue · Monthly ${d.bp.toFixed(2)}% + Qtr ${d.qp.toFixed(2)}%</small></div>`}).join('')+
+        <b class="gapv">${(d.bp+d.qp).toFixed(1)}%</b>
+        <div class="gapb" title="Monthly ${d.bp.toFixed(1)}% + Quarterly ${d.qp.toFixed(1)}%"><i style="width:${w(d.bp)};background:${d.c}"></i>${d.qp?`<i style="width:${w(d.qp)};background:${d.c};opacity:.45"></i>`:''}${pend?`<em style="width:${w(estQ)};color:${d.c}">Qtr CN pending</em>`:''}</div>
+        <small class="gaps">₹${bkS(d.r)} revenue · Monthly ${d.bp.toFixed(1)}% + Qtr ${d.qp.toFixed(1)}%</small></div>`}).join('')+
       `<div class="gapl"><span><i style="background:var(--mut)"></i>Monthly CN</span><span><i style="background:var(--mut);opacity:.45"></i>Quarterly CN</span><span class="sc">Scale 0–${sc.toFixed(1)}%</span></div>`;
   }
   bkQData={ms,rb};bkQView();
@@ -1418,9 +1419,9 @@ function bkDraw(){
 }
 new ResizeObserver(bkDraw).observe(bkSvg);
 bkSvg.addEventListener('mousemove',e=>{const h=e.target.closest('rect.hit'),tip=$('bkTip');if(!h){tip.hidden=true;return}const r=bkQ[+h.dataset.bki];if(!r){tip.hidden=true;return}
-  const f=v=>v==null?'—':(v*100).toFixed(2)+'%';
+  const f=v=>v==null?'—':(v*100).toFixed(1)+'%';
   tip.innerHTML=`<h4>${esc(r.l)}<span>${esc(r.q)}</span></h4><div class="r"><span><i style="background:#7c3aed"></i>Total</span><b>${f(r.t)}</b></div><div class="r"><span><i style="background:#3b82f6"></i>Ingram</span><b>${f(r.i)}</b></div><div class="r"><span><i style="background:#f59e0b"></i>Redington</span><b>${f(r.r)}</b></div>
-    <div class="pb"><div class="pt">Amounts</div><div class="r"><span>Revenue</span><b>₹${short(r.ir+r.rr)}</b></div><div class="r"><span>Backend CN</span><b>₹${short(r.bc)}</b></div><div class="r"><span>Quarterly CN</span><b>₹${short(r.qc)}</b></div><div class="r"><span>Total CN</span><b>₹${short(r.ic+r.rc)}</b></div></div>`;
+    <div class="pb"><div class="pt">Amounts</div><div class="r"><span>Revenue</span><b>₹${bkS(r.ir+r.rr)}</b></div><div class="r"><span>Backend CN</span><b>₹${bkS(r.bc)}</b></div><div class="r"><span>Quarterly CN</span><b>₹${bkS(r.qc)}</b></div><div class="r"><span>Total CN</span><b>₹${bkS(r.ic+r.rc)}</b></div></div>`;
   tip.hidden=false;const b=bkSvg.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=e.clientX-b.left+16;if(x+tw>b.width)x=e.clientX-b.left-tw-16;tip.style.left=x+'px';tip.style.top=Math.max(0,Math.min(e.clientY-b.top-th/2,b.height-th))+'px'});
 bkSvg.addEventListener('mouseleave',()=>{$('bkTip').hidden=true});
 function renderBk(){bkWorking();bkDashboard();if(Object.keys(bkPend.files).length)bkReview()}
@@ -1671,7 +1672,7 @@ $('bExp').addEventListener('click',()=>{if(!dl||!window.XLSX){say('Download not 
 /* storage: Google Sheet via Apps Script web app, with per-user login */
 const CK='cn_tracker_conn_v1',SK='cn_tracker_session_v1';
 /* ▼ Paste your Apps Script web app URL (ends with /exec) between the quotes — then every user connects automatically */
-const DEFAULT_URL='https://script.google.com/macros/s/AKfycbw0hQIWALSmwndEnMwAaD5EgKK6teDzCQ6Jptk_PvlafKq2wUcpkgYRDBG6fjmhINhygA/exec';
+const DEFAULT_URL='';
 let CFG={};try{CFG=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
 if(!CFG.url&&DEFAULT_URL)CFG.url=DEFAULT_URL;
 let SES=null;try{SES=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
