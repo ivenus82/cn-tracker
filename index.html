@@ -553,6 +553,7 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 @media (prefers-reduced-motion:reduce){#vBkWork .qs{transition:none;transform:none!important}}
 #bkRevS,#bkCnS,#bkPctS,#bkDueS{display:none}
 #vBkDash .kpi .bot>div{position:relative;z-index:1}
+.bkfl{display:flex;gap:12px;flex-wrap:wrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -664,7 +665,7 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
   <section id="vBkDash" hidden>
     <div class="bkbar card">
       <div><h2>Backend CN Dashboard</h2><p class="cap" style="margin:0">Apple purchase revenue vs backend credit notes from distributors · Apple months (5-4-4)</p></div>
-      <label class="bkfy">Financial year<select id="bkFy"></select></label>
+      <div class="bkfl"><label class="bkfy">Financial year<select id="bkFy"></select></label><label class="bkfy">Quarter<select id="bkQf"></select></label></div>
     </div>
     <div class="kpis">
       <div class="kpi g1"><div class="top"><span class="l">Purchase Revenue</span><span class="badge" id="bkRevS">–</span></div><div class="bot"><div><div class="s">Ingram + Redington</div><div class="n" id="bkRev">–</div></div><svg class="sp" id="bkSpRev" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
@@ -1329,7 +1330,8 @@ let bkQData={ms:[],rb:[]},bkMode='t';const bkOpen=new Set();
 function bkQView(){
   const {ms,rb}=bkQData,mode=bkMode,P=(c,r)=>r?(c/r*100).toFixed(1)+'%':'–';
   const fy=$('bkFy').value,st={};
-  for(const x of [...bkQuartersTillNow(),...ms,...rb]){if(!x.qtr||(fy&&'FY'+x.qtr.slice(-2)!==fy))continue;const s=x.start||'';if(!(x.qtr in st)||s<st[x.qtr])st[x.qtr]=s}
+  const qf=$('bkQf').value;
+  for(const x of [...bkQuartersTillNow(),...ms,...rb]){if(!x.qtr||(fy&&'FY'+x.qtr.slice(-2)!==fy)||(qf&&x.qtr!==qf))continue;const s=x.start||'';if(!(x.qtr in st)||s<st[x.qtr])st[x.qtr]=s}
   const qs=Object.keys(st).sort((a,b)=>st[a].localeCompare(st[b]));
   const tr=(cls,lab,ir,rr,ic,rc,attr='')=>`<tr class="${cls}"${attr}><td>${lab}</td><td class="num">${ir+rr?'₹'+bkS(ir+rr):''}</td><td class="num">₹${bkS(ic+rc)}</td><td class="num">${P(ic+rc,ir+rr)}</td></tr>`;
   const sub=(ir,rr,ic,rc,showRev=true)=>`<tr class="dsub"><td><i style="background:#3b82f6"></i>Ingram</td><td class="num">${showRev?'₹'+bkS(ir):''}</td><td class="num">₹${bkS(ic)}</td><td class="num">${P(ic,ir)}</td></tr><tr class="dsub"><td><i style="background:#f59e0b"></i>Redington</td><td class="num">${showRev?'₹'+bkS(rr):''}</td><td class="num">₹${bkS(rc)}</td><td class="num">${P(rc,rr)}</td></tr>`;
@@ -1364,7 +1366,12 @@ function bkDashboard(){
   const R=bkRows(),allM=R.filter(r=>r.kind==='month').sort((a,b)=>a.start.localeCompare(b.start));
   const fys=[...new Set([...bkQuartersTillNow(),...allM].map(m=>"FY"+m.qtr.slice(-2)))].sort();
   const sel=$('bkFy'),cur=sel.value;sel.innerHTML='<option value="">All years</option>'+fys.map(f=>`<option${f===cur?' selected':''}>${f}</option>`).join('');
-  const fy=sel.value,ms=allM.filter(m=>!fy||'FY'+m.qtr.slice(-2)===fy),rb=R.filter(r=>r.kind==='qrebate'&&(!fy||'FY'+r.qtr.slice(-2)===fy));
+  const fy=sel.value,inFy=q=>!fy||'FY'+q.slice(-2)===fy,qst={};
+  for(const x of [...bkQuartersTillNow(),...allM])if(inFy(x.qtr)&&(!(x.qtr in qst)||x.start<qst[x.qtr]))qst[x.qtr]=x.start;
+  const qopts=Object.keys(qst).sort((a,b)=>qst[a].localeCompare(qst[b])),qsel=$('bkQf'),qcur=qopts.includes(qsel.value)?qsel.value:'';
+  qsel.innerHTML='<option value="">All quarters</option>'+qopts.map(q=>`<option${q===qcur?' selected':''}>${esc(q)}</option>`).join('');qsel.value=qcur;
+  const okQ=q=>inFy(q)&&(!qcur||q===qcur);
+  const ms=allM.filter(m=>okQ(m.qtr)),rb=R.filter(r=>r.kind==='qrebate'&&okQ(r.qtr));
   const rev=ms.reduce((s,m)=>s+m.ingRev+m.redRev,0),cnM=ms.reduce((s,m)=>s+m.ingCN+m.redCN,0),cnR=rb.reduce((s,r)=>s+r.ingCN+r.redCN,0),cn=cnM+cnR;
   const last=[...ms].reverse().find(m=>m.ingCN+m.redCN>0);
   $('bkRev').textContent='₹'+bkS(rev);$('bkRevS').textContent=`${ms.length} months`;
@@ -1401,6 +1408,7 @@ document.addEventListener('change',async e=>{const i=e.target.closest('input[dat
   try{await call({action:'bkUpsert',items:[{key:q+'-REB',data:{kind:'qrebate',label:q+' quarterly rebate',qtr:q,start:m?m.start:'',achievement:v}}]});say(`${q} achievement saved.`);await refresh(true)}
   catch(err){say('Save failed: '+err.message,true)}});
 $('bkFy').addEventListener('change',bkDashboard);
+$('bkQf').addEventListener('change',bkDashboard);
 $('bkGapQ').addEventListener('change',bkDashboard);
 
 /* backend % chart */
