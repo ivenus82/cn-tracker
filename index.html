@@ -572,6 +572,18 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .tgbar i{display:block;height:100%;border-radius:99px;background:var(--vio);transition:width .4s ease}
 .tgbar i.ok{background:var(--green)}.tgbar i.mid{background:#f59e0b}.tgbar i.low{background:var(--red)}
 .tgbar b{position:absolute;top:-4px;width:2px;height:18px;background:var(--ink);border-radius:2px}
+.msel{position:relative}
+.mbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:150px;min-height:40px;padding:0 12px;font-size:14px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:none;color:var(--ink)}
+.mbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.msel.open .mbtn{border-color:var(--vio);box-shadow:0 0 0 3px var(--vioS)}
+.mpan{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:210px;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shL,0 14px 34px rgb(0 0 0/.18));padding:6px}
+.msel.open .mpan{display:block}
+.mpan label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}
+.mpan label:hover{background:var(--soft)}
+.mpan input{width:16px;height:16px;min-height:0;accent-color:var(--vio);margin:0}
+.mpan .mall{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;margin-bottom:4px}
+.mft{display:flex;justify-content:space-between;gap:8px;padding:6px 4px 2px;border-top:1px solid var(--line);margin-top:4px;position:sticky;bottom:-6px;background:var(--card)}
+.mft button{min-height:32px;font-size:12.5px;padding:0 12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -683,7 +695,7 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
   <section id="vBkDash" hidden>
     <div class="bkbar card">
       <div><h2>Backend CN Dashboard</h2><p class="cap" style="margin:0">Apple purchase revenue vs backend credit notes from distributors · Apple months (5-4-4)</p></div>
-      <div class="bkfl"><label class="bkfy">Financial year<select id="bkFy"></select></label><label class="bkfy">Quarter<select id="bkQf"></select></label></div>
+      <div class="bkfl"><div class="bkfy"><span id="bkFyL">Financial year</span><div class="msel" id="bkFy"></div></div><div class="bkfy"><span id="bkQfL">Quarter</span><div class="msel" id="bkQf"></div></div></div>
     </div>
     <div class="kpis">
       <div class="kpi g1"><div class="top"><span class="l">Purchase Revenue</span><span class="badge" id="bkRevS">–</span></div><div class="bot"><div><div class="s">Ingram + Redington</div><div class="n" id="bkRev">–</div></div><svg class="sp" id="bkSpRev" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
@@ -1368,9 +1380,8 @@ $('bkExport').addEventListener('click',async()=>{
 let bkQData={ms:[],rb:[]},bkMode='t';const bkOpen=new Set();
 function bkQView(){
   const {ms,rb}=bkQData,mode=bkMode,P=(c,r)=>r?(c/r*100).toFixed(1)+'%':'–';
-  const fy=$('bkFy').value,st={};
-  const qf=$('bkQf').value;
-  for(const x of [...bkQuartersTillNow(),...ms,...rb]){if(!x.qtr||(fy&&'FY'+x.qtr.slice(-2)!==fy)||(qf&&x.qtr!==qf))continue;const s=x.start||'';if(!(x.qtr in st)||s<st[x.qtr])st[x.qtr]=s}
+  const st={};
+  for(const x of [...bkQuartersTillNow(),...ms,...rb]){if(!x.qtr||!bkOkQ(x.qtr))continue;const s=x.start||'';if(!(x.qtr in st)||s<st[x.qtr])st[x.qtr]=s}
   const qs=Object.keys(st).sort((a,b)=>st[a].localeCompare(st[b]));
   const tr=(cls,lab,ir,rr,ic,rc,attr='')=>`<tr class="${cls}"${attr}><td>${lab}</td><td class="num">${ir+rr?'₹'+bkS(ir+rr):''}</td><td class="num">₹${bkS(ic+rc)}</td><td class="num">${P(ic+rc,ir+rr)}</td></tr>`;
   const sub=(ir,rr,ic,rc,showRev=true)=>`<tr class="dsub"><td><i style="background:#3b82f6"></i>Ingram</td><td class="num">${showRev?'₹'+bkS(ir):''}</td><td class="num">₹${bkS(ic)}</td><td class="num">${P(ic,ir)}</td></tr><tr class="dsub"><td><i style="background:#f59e0b"></i>Redington</td><td class="num">${showRev?'₹'+bkS(rr):''}</td><td class="num">₹${bkS(rc)}</td><td class="num">${P(rc,rr)}</td></tr>`;
@@ -1404,12 +1415,14 @@ let bkQ=[];
 function bkDashboard(){
   const R=bkRows(),allM=R.filter(r=>r.kind==='month').sort((a,b)=>a.start.localeCompare(b.start));
   const fys=[...new Set([...bkQuartersTillNow(),...allM].map(m=>"FY"+m.qtr.slice(-2)))].sort();
-  const sel=$('bkFy'),cur=sel.value;sel.innerHTML='<option value="">All years</option>'+fys.map(f=>`<option${f===cur?' selected':''}>${f}</option>`).join('');
-  const fy=sel.value,inFy=q=>!fy||'FY'+q.slice(-2)===fy,qst={};
+  for(const f of [...bkFyS])if(!fys.includes(f))bkFyS.delete(f);
+  bkMsel('bkFy',fys,bkFyS,'All years');
+  const inFy=q=>!bkFyS.size||bkFyS.has('FY'+q.slice(-2)),qst={};
   for(const x of [...bkQuartersTillNow(),...allM])if(inFy(x.qtr)&&(!(x.qtr in qst)||x.start<qst[x.qtr]))qst[x.qtr]=x.start;
-  const qopts=Object.keys(qst).sort((a,b)=>qst[a].localeCompare(qst[b])),qsel=$('bkQf'),qcur=qopts.includes(qsel.value)?qsel.value:'';
-  qsel.innerHTML='<option value="">All quarters</option>'+qopts.map(q=>`<option${q===qcur?' selected':''}>${esc(q)}</option>`).join('');qsel.value=qcur;
-  const okQ=q=>inFy(q)&&(!qcur||q===qcur);
+  const qopts=Object.keys(qst).sort((a,b)=>qst[a].localeCompare(qst[b]));
+  for(const q of [...bkQS])if(!qopts.includes(q))bkQS.delete(q);
+  bkMsel('bkQf',qopts,bkQS,'All quarters');
+  const okQ=q=>inFy(q)&&(!bkQS.size||bkQS.has(q));bkOkQ=okQ;
   const ms=allM.filter(m=>okQ(m.qtr)),rb=R.filter(r=>r.kind==='qrebate'&&okQ(r.qtr));
   const rev=ms.reduce((s,m)=>s+m.ingRev+m.redRev,0),cnM=ms.reduce((s,m)=>s+m.ingCN+m.redCN,0),cnR=rb.reduce((s,r)=>s+r.ingCN+r.redCN,0),cn=cnM+cnR;
   const last=[...ms].reverse().find(m=>m.ingCN+m.redCN>0);
@@ -1446,8 +1459,31 @@ document.addEventListener('change',async e=>{const i=e.target.closest('input[dat
   const q=i.dataset.ach,v=i.value.trim();const m=bkRows().find(r=>r.kind==='month'&&r.qtr===q);
   try{await call({action:'bkUpsert',items:[{key:q+'-REB',data:{kind:'qrebate',label:q+' quarterly rebate',qtr:q,start:m?m.start:'',achievement:v}}]});say(`${q} achievement saved.`);await refresh(true)}
   catch(err){say('Save failed: '+err.message,true)}});
-$('bkFy').addEventListener('change',bkDashboard);
-$('bkQf').addEventListener('change',bkDashboard);
+/* multi-select filters (empty = all) */
+const bkFyS=new Set(),bkQS=new Set();let bkOkQ=()=>true;
+function bkMsel(id,opts,set,allTxt){
+  const box=$(id),open=box.classList.contains('open'),sel=opts.filter(o=>set.has(o));
+  const txt=!sel.length?allTxt:sel.length<=2?sel.join(', '):`${sel.length} selected`;
+  box.innerHTML=`<button type="button" class="mbtn" aria-haspopup="listbox" aria-expanded="${open}" aria-labelledby="${id}L ${id}T"><span id="${id}T">${esc(txt)}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="mpan" role="listbox" aria-multiselectable="true">
+      <label class="mall"><input type="checkbox" data-msall ${sel.length?'':'checked'}>${esc(allTxt)}</label>
+      ${opts.map(o=>`<label><input type="checkbox" data-msv="${esc(o)}" ${set.has(o)?'checked':''}>${esc(o)}</label>`).join('')||'<p class="muted">Nothing yet</p>'}
+      <div class="mft"><button type="button" data-msclear>Clear</button><button type="button" class="pri" data-msdone>Done</button></div>
+    </div>`;
+}
+const bkMSets={bkFy:bkFyS,bkQf:bkQS};
+document.addEventListener('click',e=>{
+  const box=e.target.closest('.msel');
+  document.querySelectorAll('.msel.open').forEach(b=>{if(b!==box){b.classList.remove('open');b.querySelector('.mbtn')?.setAttribute('aria-expanded','false')}});
+  if(!box)return;const set=bkMSets[box.id];
+  if(e.target.closest('.mbtn')){const o=box.classList.toggle('open');e.target.closest('.mbtn').setAttribute('aria-expanded',String(o));return}
+  if(e.target.closest('[data-msclear]')){set.clear();bkDashboard();return}
+  if(e.target.closest('[data-msdone]')){box.classList.remove('open');box.querySelector('.mbtn').setAttribute('aria-expanded','false');return}
+});
+document.addEventListener('change',e=>{const box=e.target.closest('.msel');if(!box)return;const set=bkMSets[box.id];
+  if(e.target.matches('[data-msall]'))set.clear();else if(e.target.matches('[data-msv]')){const v=e.target.dataset.msv;e.target.checked?set.add(v):set.delete(v)}
+  bkDashboard();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.msel.open').forEach(b=>b.classList.remove('open'))});
 $('bkGapQ').addEventListener('change',bkDashboard);
 
 /* backend % chart */
