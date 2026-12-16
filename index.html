@@ -556,6 +556,22 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .bkfl{display:flex;gap:12px;flex-wrap:wrap}
 #bkMClose{display:inline-grid!important;place-items:center;justify-content:center!important;width:44px!important;min-width:44px;height:44px;min-height:44px!important;padding:0!important;font-size:17px;line-height:1;text-align:center}
 .hact #bkExport{min-height:44px}
+.tgc{padding:16px 18px}
+.tgh h3{font-size:16px;margin:0 0 2px}
+.tgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:14px}
+.tgb{background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.tgb small{font-size:12px;color:var(--mut);font-weight:500}
+.tgv{font-size:22px;font-weight:700;line-height:1.2}
+.tgs{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:4px;flex-wrap:wrap}.tgs .dq{margin-right:2px}
+.tgin{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:0 10px;max-width:220px}
+.tgin:focus-within{border-color:var(--vio);box-shadow:0 0 0 3px var(--vioS)}
+.tgin span,.tgin em{font-weight:700;color:var(--mut);font-style:normal}
+.tgin input{border:0;background:transparent;box-shadow:none;outline:0;font-size:20px;font-weight:700;padding:6px 0;min-height:40px;width:100%;min-width:0}
+.tgp.ok .tgv{color:var(--green)}.tgp.mid .tgv{color:#d97706}.tgp.low .tgv{color:var(--red)}
+.tgbar{position:relative;height:10px;border-radius:99px;background:var(--soft);margin-top:14px;overflow:visible;box-shadow:inset 0 1px 3px rgb(0 0 0/.12)}
+.tgbar i{display:block;height:100%;border-radius:99px;background:var(--vio);transition:width .4s ease}
+.tgbar i.ok{background:var(--green)}.tgbar i.mid{background:#f59e0b}.tgbar i.low{background:var(--red)}
+.tgbar b{position:absolute;top:-4px;width:2px;height:18px;background:var(--ink);border-radius:2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -705,6 +721,7 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
       <div class="stl"><div class="pills" id="bkStat"></div><div class="str"><span class="muted" id="bkUpd"></span><button type="button" id="bkUpTgl" data-need="editor">Update files</button></div></div>
       <div class="chk" id="bkChk"></div>
     </div>
+    <div class="card tgc" id="bkTgt" style="margin-top:14px"></div>
     <div class="card" id="bkUpCard" data-need="editor" hidden style="margin-top:14px">
       <div class="steps" id="bkSteps"><span data-s="1"><b>1</b>Upload</span><i></i><span data-s="2"><b>2</b>Review</span><i></i><span data-s="3"><b>3</b>Save</span></div>
       <p class="cap" style="margin:10px 0 0">Files for this quarter only — rows from other quarters are left out. Saved months are replaced only for the file you upload.</p>
@@ -1214,7 +1231,27 @@ function bkStatus(){                                         // file pills, last
   const empty=!rows.length,pend=Object.keys(bkPend.files).length;
   const open=pend||(bkUpOpen==null?empty:bkUpOpen);$('bkUpCard').hidden=!open;$('bkUpTgl').textContent=open?'Hide upload':'Update files';$('bkUpTgl').hidden=empty&&!pend;
   if(!pend)bkStep(1);
+  bkTarget(q,ms,rb);
 }
+function bkTarget(q,ms,rb){                                  // Apple quarter target vs achievement (purchase revenue)
+  const t=bkRows().find(r=>r.kind==='target'&&r.qtr===q),tgt=t&&t.achievement!=null?+t.achievement:null;
+  const I=ms.reduce((s,m)=>s+m.ingRev,0),R=ms.reduce((s,m)=>s+m.redRev,0),ach=I+R,p=tgt?ach/tgt*100:null;
+  const tone=p==null?'':p>=100?'ok':p>=90?'mid':'low',cr=v=>'₹'+bkS(v);
+  const inp=ROLE==='Viewer'?`<div class="tgv">${tgt?cr(tgt):'<span class="muted">Not set</span>'}</div>`
+    :`<div class="tgin"><span>₹</span><input id="bkTgtIn" type="text" inputmode="decimal" placeholder="e.g. 650" value="${tgt?(tgt/1e7).toFixed(2):''}" aria-label="${esc(q)} Apple target in crore"><em>Cr</em></div>`;
+  $('bkTgt').innerHTML=`<div class="tgh"><div><h3>Apple ${esc(q)} target</h3><p class="cap" style="margin:0">Achievement = Ingram + Redington purchase revenue for the quarter</p></div></div>
+    <div class="tgg">
+      <div class="tgb"><small>Target</small>${inp}</div>
+      <div class="tgb"><small>Achievement</small><div class="tgv">${cr(ach)}</div><span class="tgs"><i class="dq" style="background:#3b82f6"></i>${cr(I)} · <i class="dq" style="background:#22c55e"></i>${cr(R)}</span></div>
+      <div class="tgb tgp ${tone}"><small>Achievement %</small><div class="tgv">${p==null?'—':p.toFixed(1)+'%'}</div><span class="tgs">${p==null?'Enter the target to see %':p>=100?'Target achieved':cr(tgt-ach)+' to go'}</span></div>
+    </div>`;
+}
+document.addEventListener('change',async e=>{if(e.target.id!=='bkTgtIn')return;const q=bkSel,raw=e.target.value.replace(/[,₹\s]/g,'').replace(/cr$/i,'');
+  if(raw!==''&&!(+raw>0)){say('Enter the target in crore, e.g. 650',true);return}
+  const v=raw===''?'':String(Math.round(+raw*1e7));
+  try{await call({action:'bkUpsert',items:[{key:q+'-TGT',data:{kind:'target',label:q+' Apple target',qtr:q,achievement:v}}]});say(raw===''?`${q} target cleared.`:`${q} target saved: ₹${(+raw).toFixed(2)} Cr`);await refresh(true)}
+  catch(err){say('Save failed: '+(err?.message||'error'),true)}});
+document.addEventListener('keydown',e=>{if(e.target.id==='bkTgtIn'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 function bkWorkView(mm,r){                                   // popup layout: 4 tiles + month/disti table, ₹ Cr
   r=r||{ingCN:0,redCN:0};const q=bkSel||'';if(q&&q!=='ALL')bkStatus();try{bkFMClose()}catch{}
   const cr=v=>'₹'+bkS(v),P=(c,v)=>c>0&&v>0?(c/v*100).toFixed(1)+'%':'—',dash='<span class="mut">—</span>';
