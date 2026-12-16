@@ -1206,6 +1206,12 @@ document.addEventListener('change',e=>{const s=e.target.closest('select[data-cnm
 $('bkDiscard').addEventListener('click',()=>{bkPend={months:{},cn:[],files:{}};for(const id of['upRed','upIng','upCn','upQcn'])$(id).querySelector('.ups').innerHTML='';bkReview()});
 $('bkSave').addEventListener('click',async()=>{
   const items={},put=(key,data)=>{items[key]??={key,data:{}};Object.assign(items[key].data,data)};
+  // replace, not merge: a re-uploaded file first clears what that file type saved earlier for this quarter
+  {const F=bkPend.files,saved=bkRows().filter(r=>r.qtr===bkSel);
+    for(const r of saved.filter(r=>r.kind==='month')){const z={};
+      if(F.red)z.redRev=0;if(F.ing)z.ingRev=0;if(F.cn){z.ingCN=0;z.redCN=0;z.ingCNDates='';z.redCNDates=''}
+      if(Object.keys(z).length)put(r.label,{kind:'month',label:r.label,qtr:r.qtr,start:r.start,...z})}
+    const rb=saved.find(r=>r.kind==='qrebate');if(F.qcn&&rb)put(rb.key,{kind:'qrebate',label:rb.label,qtr:rb.qtr,start:rb.start,ingCN:0,redCN:0,ingCNDates:'',redCNDates:''});}
   for(const [l,p] of Object.entries(bkPend.months)){const d={kind:'month',label:l,qtr:p.qtr,start:p.start};if(p.ingRev!=null)d.ingRev=Math.round(p.ingRev*100)/100;if(p.redRev!=null)d.redRev=Math.round(p.redRev*100)/100;put(l,d)}
   const agg={};for(const c of bkPend.cn){if(!c.target)continue;const k=c.target+'|'+c.nd,a=agg[k]??={target:c.target,nd:c.nd,total:0,dates:[]};a.total+=c.total;a.dates.push(new Date(c.t).toISOString().slice(0,10))}
   const all=Object.fromEntries(bkMonthsAll().map(m=>[m.label,m]));
