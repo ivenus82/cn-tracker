@@ -631,6 +631,43 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
  .bkfl{width:100%}.bkfl .bkfy{flex:1}.mbtn{min-width:0;width:100%}
  .mpan{right:auto;left:0}
 }
+/* ---- mobile: whole tool ---- */
+.ftgl{display:none}
+@media(max-width:600px){
+ .filters{padding:12px;gap:8px}
+ .ftgl{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;font-size:13.5px;order:-2}
+ .ftgl b{background:var(--vio);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}.ftgl b:empty{display:none}
+ .filters:not(.open)>label:not(.search){display:none}
+ .filters>label.search{order:-1;flex:1 1 100%!important;max-width:none!important}
+ .filters .facts{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.filters .facts button{min-height:40px;padding:0 8px;font-size:13px}
+ .kpi{min-height:104px}
+ /* deals list → compact cards */
+ #dealT.stack tr.click,#openT.stack tr.click{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 14px}
+ #dealT.stack tr.click td,#openT.stack tr.click td{padding:0;padding-inline-start:0;background:transparent!important;box-shadow:none!important}
+ #dealT.stack tr.click::after,#openT.stack tr.click::after{content:"";flex-basis:100%;height:0;order:4}
+ #dealT.stack tr.click td::before,#openT.stack tr.click td::before{display:none}
+ #dealT tr.click td.det,#openT tr.click td.det{order:1;flex:1 1 calc(100% - 96px);font-weight:600;font-size:14px;line-height:1.35}
+ #dealT tr.click td:nth-child(9),#openT tr.click td:nth-child(6){order:2;margin-left:auto}
+ #dealT tr.click td:nth-child(1),#dealT tr.click td:nth-child(2),#dealT tr.click td:nth-child(4),#dealT tr.click td:nth-child(5),
+ #openT tr.click td:nth-child(1),#openT tr.click td:nth-child(3){order:3;font-size:12px;color:var(--mut)}
+ #dealT tr.click td:nth-child(2) br{display:none}#dealT tr.click td:nth-child(2) .muted{margin-left:4px}
+ #dealT tr.click td:nth-child(1) b,#openT tr.click td:nth-child(1) b{color:var(--ink);font-weight:600}
+ #dealT tr.click td:nth-child(4) .chip{font-size:11px;padding:1px 8px}
+ #dealT tr.click td:nth-child(5):not(:empty)::after{content:"";}
+ #dealT tr.click td:nth-child(5):not(:empty){display:inline}#dealT tr.click td:nth-child(5):not(:empty)::before{display:inline!important;content:"URN ";float:none;width:auto;margin:0;font-size:12px}
+ #dealT tr.click td:nth-child(6),#dealT tr.click td:nth-child(7),#dealT tr.click td:nth-child(8),
+ #openT tr.click td:nth-child(4),#openT tr.click td:nth-child(5){order:5;flex:1 1 calc(33.33% - 10px);min-width:0;background:var(--soft)!important;border-radius:10px;padding:7px 10px!important;margin-top:6px;text-align:left;font-weight:600}
+ #dealT tr.click td:nth-child(6)::before,#dealT tr.click td:nth-child(7)::before,#dealT tr.click td:nth-child(8)::before,
+ #openT tr.click td:nth-child(4)::before,#openT tr.click td:nth-child(5)::before{display:block!important;float:none;width:auto;margin:0 0 1px;font-size:11px;font-weight:500}
+ #dealT tr.click td:nth-child(6):empty,#dealT tr.click td:nth-child(7):empty,#dealT tr.click td:nth-child(8):empty{display:block}
+ #dealT tr.click td:nth-child(6):empty::after,#dealT tr.click td:nth-child(7):empty::after,#dealT tr.click td:nth-child(8):empty::after{content:"—";color:var(--mut)}
+ #dealT tr.click td.ref{order:6;flex:1 1 60%;font-size:12px;margin-top:4px}#dealT tr.click td.ref br{display:none}#dealT tr.click td.ref .muted{margin-left:6px}
+ #dealT tr.click td.ref:not(:empty)::before{display:inline!important;content:"CN ";float:none;width:auto;margin:0;font-size:12px}
+ #dealT tr.click td.fcell{order:7;margin-left:auto;margin-top:4px}
+ #dealT tr.tot,#openT tr.tot{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 14px;background:var(--vioS)}
+ #dealT tr.tot td,#openT tr.tot td{background:transparent!important;border:0!important;box-shadow:none!important}
+ #dealT tr.tot td,#openT tr.tot td{padding:0;padding-inline-start:0}#dealT tr.tot td::before,#openT tr.tot td::before{display:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -672,6 +709,7 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 
 <div class="mainc">
   <div class="filters">
+    <button type="button" class="ftgl" id="fTgl" aria-expanded="false" aria-controls="fBox"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<b id="fTglN"></b></button>
     <label>Disti<select id="fDisti"></select></label>
     <label>Quarter<select id="fQtr"></select></label>
     <label>Discount via<select id="fVia"></select></label>
@@ -1385,6 +1423,8 @@ function bkOpenModal(q){
 }
 function bkCloseModal(){if(typeof bkFMClose==='function')bkFMClose();if($('vBkWork').hidden)return;$('vBkWork').hidden=true;document.body.classList.remove('bkm-open');$('bkDiscard').click()}
 $('bkMClose').addEventListener('click',bkCloseModal);
+$('fTgl').addEventListener('click',()=>{const f=document.querySelector('.filters'),o=f.classList.toggle('open');$('fTgl').setAttribute('aria-expanded',String(o))});
+{const upd=()=>{const n=['fDisti','fQtr','fVia','fSt'].filter(i=>$(i).value).length;$('fTglN').textContent=n?n:''};document.addEventListener('change',e=>{if(e.target.closest('.filters'))upd()});setInterval(upd,1500)}
 $('mnav').addEventListener('click',()=>{const s=document.querySelector('.side'),o=s.classList.toggle('open');$('mnav').setAttribute('aria-expanded',String(o));$('mnav').setAttribute('aria-label',o?'Close menu':'Open menu')});
 document.querySelector('.side').addEventListener('click',e=>{if(e.target.closest('.menu a')){const s=document.querySelector('.side');s.classList.remove('open');$('mnav').setAttribute('aria-expanded','false')}});
 {const rm=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover)');
@@ -1822,7 +1862,7 @@ $('bExp').addEventListener('click',()=>{if(!dl||!window.XLSX){say('Download not 
 /* storage: Google Sheet via Apps Script web app, with per-user login */
 const CK='cn_tracker_conn_v1',SK='cn_tracker_session_v1';
 /* ▼ Paste your Apps Script web app URL (ends with /exec) between the quotes — then every user connects automatically */
-const DEFAULT_URL='https://script.google.com/macros/s/AKfycbw0hQIWALSmwndEnMwAaD5EgKK6teDzCQ6Jptk_PvlafKq2wUcpkgYRDBG6fjmhINhygA/exec';
+const DEFAULT_URL='';
 let CFG={};try{CFG=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
 if(!CFG.url&&DEFAULT_URL)CFG.url=DEFAULT_URL;
 let SES=null;try{SES=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
@@ -1897,6 +1937,7 @@ $('loginForm').addEventListener('submit',async e=>{
     const j=await post({action:'login',username:$('l_user').value.trim(),password:$('l_pass').value});
     if(!j.ok)throw{message:j.error};
     SES={token:j.token,user:j.user,at:Date.now()};saveSes();applyUser();$('l_pass').value='';$('login').hidden=true;
+    if(location.hash!=='#dashboard')location.hash='#dashboard';else route();
     say('Welcome, '+(j.user.name||j.user.username)+'!');await refresh();
   }catch(err){$('l_err').textContent=err?.message||'Could not sign in — check internet / URL.'}
   btn.disabled=false;btn.textContent='Sign in';
