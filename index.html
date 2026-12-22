@@ -302,6 +302,8 @@ button.fbtn:hover{border-color:currentColor}
 .fmh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding:4px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .fmh span{color:var(--mut);font-weight:500}
 .fmr{display:flex;align-items:center;gap:8px;padding:6px;border-radius:9px}
+.fmc,.fmall{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--vio);flex:none}
+.fmf{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:4px;padding:8px 6px 2px}.fmf label{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}.fmf button{min-height:34px;font-size:12.5px;padding:0 12px}
 .fmr:hover{background:var(--soft)}
 .fmr .ty{font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--vioS);color:var(--vio)}
 .fmr a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);text-decoration:none;font-size:13px}
@@ -647,20 +649,20 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
  #dealT.stack tr.click::after,#openT.stack tr.click::after{content:"";flex-basis:100%;height:0;order:4}
  #dealT.stack tr.click td::before,#openT.stack tr.click td::before{display:none}
  #dealT tr.click td.det,#openT tr.click td.det{order:1;flex:1 1 calc(100% - 96px);font-weight:600;font-size:14px;line-height:1.35}
- #dealT tr.click td:nth-child(9),#openT tr.click td:nth-child(6){order:2;margin-left:auto}
- #dealT tr.click td:nth-child(1),#dealT tr.click td:nth-child(2),#dealT tr.click td:nth-child(4),#dealT tr.click td:nth-child(5),
+ #dealT tr.click td:nth-child(10),#openT tr.click td:nth-child(6){order:2;margin-left:auto}
+ #dealT tr.click td:nth-child(2),#dealT tr.click td:nth-child(3),#dealT tr.click td:nth-child(5),#dealT tr.click td:nth-child(6),
  #openT tr.click td:nth-child(1),#openT tr.click td:nth-child(3){order:3;font-size:12px;color:var(--mut)}
- #dealT tr.click td:nth-child(2) br{display:none}#dealT tr.click td:nth-child(2) .muted{margin-left:4px}
- #dealT tr.click td:nth-child(1) b,#openT tr.click td:nth-child(1) b{color:var(--ink);font-weight:600}
- #dealT tr.click td:nth-child(4) .chip{font-size:11px;padding:1px 8px}
- #dealT tr.click td:nth-child(5):not(:empty)::after{content:"";}
- #dealT tr.click td:nth-child(5):not(:empty){display:inline}#dealT tr.click td:nth-child(5):not(:empty)::before{display:inline!important;content:"URN ";float:none;width:auto;margin:0;font-size:12px}
- #dealT tr.click td:nth-child(6),#dealT tr.click td:nth-child(7),#dealT tr.click td:nth-child(8),
+ #dealT tr.click td:nth-child(3) br{display:none}#dealT tr.click td:nth-child(3) .muted{margin-left:4px}
+ #dealT tr.click td:nth-child(2) b,#openT tr.click td:nth-child(1) b{color:var(--ink);font-weight:600}
+ #dealT tr.click td:nth-child(5) .chip{font-size:11px;padding:1px 8px}
+ #dealT tr.click td:nth-child(6):not(:empty)::after{content:"";}
+ #dealT tr.click td:nth-child(6):not(:empty){display:inline}#dealT tr.click td:nth-child(6):not(:empty)::before{display:inline!important;content:"URN ";float:none;width:auto;margin:0;font-size:12px}
+ #dealT tr.click td:nth-child(7),#dealT tr.click td:nth-child(8),#dealT tr.click td:nth-child(9),
  #openT tr.click td:nth-child(4),#openT tr.click td:nth-child(5){order:5;flex:1 1 calc(33.33% - 10px);min-width:0;background:var(--soft)!important;border-radius:10px;padding:7px 10px!important;margin-top:6px;text-align:left;font-weight:600}
- #dealT tr.click td:nth-child(6)::before,#dealT tr.click td:nth-child(7)::before,#dealT tr.click td:nth-child(8)::before,
+ #dealT tr.click td:nth-child(7)::before,#dealT tr.click td:nth-child(8)::before,#dealT tr.click td:nth-child(9)::before,
  #openT tr.click td:nth-child(4)::before,#openT tr.click td:nth-child(5)::before{display:block!important;float:none;width:auto;margin:0 0 1px;font-size:11px;font-weight:500}
- #dealT tr.click td:nth-child(6):empty,#dealT tr.click td:nth-child(7):empty,#dealT tr.click td:nth-child(8):empty{display:block}
- #dealT tr.click td:nth-child(6):empty::after,#dealT tr.click td:nth-child(7):empty::after,#dealT tr.click td:nth-child(8):empty::after{content:"—";color:var(--mut)}
+ #dealT tr.click td:nth-child(7):empty,#dealT tr.click td:nth-child(8):empty,#dealT tr.click td:nth-child(9):empty{display:block}
+ #dealT tr.click td:nth-child(7):empty::after,#dealT tr.click td:nth-child(8):empty::after,#dealT tr.click td:nth-child(9):empty::after{content:"—";color:var(--mut)}
  #dealT tr.click td.ref{order:6;flex:1 1 60%;font-size:12px;margin-top:4px}#dealT tr.click td.ref br{display:none}#dealT tr.click td.ref .muted{margin-left:6px}
  #dealT tr.click td.ref:not(:empty)::before{display:inline!important;content:"CN ";float:none;width:auto;margin:0;font-size:12px}
  #dealT tr.click td.fcell{order:7;margin-left:auto;margin-top:4px}
@@ -668,6 +670,12 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
  #dealT tr.tot td,#openT tr.tot td{background:transparent!important;border:0!important;box-shadow:none!important}
  #dealT tr.tot td,#openT tr.tot td{padding:0;padding-inline-start:0}#dealT tr.tot td::before,#openT tr.tot td::before{display:none}
 }
+.sel{width:1%;padding-right:4px!important}.sel input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--vio);cursor:pointer;vertical-align:middle}
+tr.picked td{background:color-mix(in srgb,var(--vio) 8%,transparent)!important}
+.dselbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--vioS);border-radius:12px;padding:6px 6px 6px 12px}
+.dselbar span{font-size:13px;font-weight:600;color:var(--vio)}.dselbar button{min-height:34px;font-size:12.5px;padding:0 12px}
+.dselbar[hidden]{display:none!important}
+@media(max-width:600px){#dealT tr.click td.sel{order:0;display:block!important;flex:none;width:auto;padding:0 2px 0 0!important}#dealT tr.click td.det{flex:1 1 calc(100% - 140px)!important}.dselbar{width:100%;margin-top:8px}.dselbar span{flex:1 1 100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -769,7 +777,8 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 
   <section id="vDeals" hidden>
     <div class="card tcard" style="margin-top:18px">
-      <div class="ch"><div><h2>All Deals</h2><p class="cap" style="margin:0" id="cnt"></p></div></div>
+      <div class="ch"><div><h2>All Deals</h2><p class="cap" style="margin:0" id="cnt"></p></div>
+        <div class="dselbar" id="dSelBar" hidden><span id="dSelTxt"></span><button type="button" id="dSelClr">Clear</button><button type="button" class="pri" id="dSelDl">Download attachments</button></div></div>
       <div class="scroll"><table class="stack" id="dealT"></table></div>
       <div class="foot"><span class="muted">Data is stored in your Google Sheet; attachments in Google Drive.</span><button type="button" class="red" id="bClr" data-need="admin">Delete all deals</button></div>
       <div class="conf" id="clrConf">Delete ALL deals from the Google Sheet? Export Excel first if you need a backup.
@@ -1102,7 +1111,7 @@ function totRow(L){
   const cl=L.filter(d=>d.status!=='Open'&&d.cn!=null&&d.billing!=null),diff=Math.round(cl.reduce((s,d)=>s+(d.cn-d.billing),0));
   const op=L.filter(d=>d.status==='Open').length;
   const dtxt=diff>0?`<span class="gainv">+₹${inr(diff)}</span>`:diff<0?`<span class="pendv">−₹${inr(-diff)}</span>`:'<span class="muted">₹0</span>';
-  return`<tr class="tot"><td colspan="5"><b>Total</b> <span class="muted">· ${L.length} deal${L.length===1?'':'s'}</span></td>
+  return`<tr class="tot"><td colspan="6"><b>Total</b> <span class="muted">· ${L.length} deal${L.length===1?'':'s'}</span></td>
   <td class="num"><b>₹${inr(neg)}</b></td><td class="num"><b>₹${inr(cn)}</b></td>
   <td class="num"><b class="pendv">₹${inr(pen)}</b></td>
   <td><small style="white-space:nowrap">${op} open<br>${L.length-op} closed</small></td><td colspan="2"></td></tr>`;
@@ -1117,14 +1126,14 @@ function fbtn(d,k){
 }
 function dealRow(d){
   const nb=(d.billingFiles||[]).length,nc=(d.cnFiles||[]).length;
-  return`<tr class="click" data-id="${esc(d.id)}"><td><b>${esc(d.disti)}</b></td><td>${esc(d.qtr)}<br><span class="muted">${esc(d.week)}</span></td>
+  return`<tr class="click${dSel.has(d.id)?' picked':''}" data-id="${esc(d.id)}"><td class="sel"><input type="checkbox" class="dsel" data-id="${esc(d.id)}" ${dSel.has(d.id)?'checked':''} aria-label="Select deal"></td><td><b>${esc(d.disti)}</b></td><td>${esc(d.qtr)}<br><span class="muted">${esc(d.week)}</span></td>
   <td class="det">${esc(d.details)}</td><td>${d.via?'<span class="chip">'+esc(d.via)+'</span>':''}</td><td>${esc(d.urn)}</td>
   <td class="num">${d.billing!=null?'₹'+inr(d.billing):''}</td><td class="num">${d.cn!=null?'₹'+inr(d.cn):''}</td>
   <td class="num">${diffCell(d)}</td><td><span class="tag ${d.status==='Open'?'open':''}">${esc(d.status)}</span></td>
   <td class="ref">${String(d.cnRef||'').split(/\s*[\/,]\s*/).filter(Boolean).map(esc).join('<br>')}${d.cnDate?'<br><span class="muted">'+esc(d.cnDate)+'</span>':''}</td>
   <td class="fcell">${fbtn(d,'billingFiles')}${fbtn(d,'cnFiles')}</td></tr>`;
 }
-const HEAD='<thead><tr><th>Disti</th><th>Quarter</th><th>Deal details</th><th>Via</th><th>URN/PC</th><th class="num">Negotiated</th><th class="num">CN amount</th><th class="num" title="Open: amount still pending · Closed: CN minus negotiated">Pending / Diff</th><th>Status</th><th>CN ref / date</th><th>Attachments</th></tr></thead>';
+const HEAD='<thead><tr><th class="sel"><input type="checkbox" id="dSelAll" aria-label="Select all deals shown"></th><th>Disti</th><th>Quarter</th><th>Deal details</th><th>Via</th><th>URN/PC</th><th class="num">Negotiated</th><th class="num">CN amount</th><th class="num" title="Open: amount still pending · Closed: CN minus negotiated">Pending / Diff</th><th>Status</th><th>CN ref / date</th><th>Attachments</th></tr></thead>';
 
 function render(){
   fillSel('fDisti',deals.map(d=>d.disti));
@@ -1159,7 +1168,8 @@ function render(){
   $('openCap').textContent=`${op.length} open deal${op.length===1?'':'s'} · highest pending first · scroll to see all`;
   $('openT').innerHTML=op.length?OHEAD+'<tbody>'+`<tr class="tot"><td colspan="3"><b>Total</b> <span class="muted">· ${op.length} open</span></td><td class="num"><b>₹${inr(op.reduce((s,d)=>s+(d.billing||0),0))}</b></td><td class="num"><b class="pendv">₹${inr(op.reduce((s,d)=>s+pending(d),0))}</b></td><td></td></tr>`+op.map(openRow).join('')+'</tbody>':'<tbody><tr><td class="empty">No open deals.</td></tr></tbody>';
   const all=[...L].sort((a,b)=>qKey(b.qtr)-qKey(a.qtr)||String(b.week).localeCompare(String(a.week))||(b.created||0)-(a.created||0));
-  $('cnt').textContent=`${all.length} of ${deals.length} deals · click a row to edit`;
+  queueMicrotask(dSelUpdate);
+  $('cnt').textContent=`${all.length} of ${deals.length} deals · ${matchMedia('(hover: none)').matches?'tap':'double-click'} a row to open`;
   $('dealT').innerHTML=all.length?HEAD+'<tbody>'+totRow(all)+all.map(dealRow).join('')+'</tbody>':'<tbody><tr><td class="empty">No deals yet. Use “New deal” or “Import Excel”.</td></tr></tbody>';
 }
 const OHEAD='<thead><tr><th>Disti</th><th>Deal</th><th>Quarter</th><th class="num">Negotiated</th><th class="num">Pending</th><th>Status</th></tr></thead>';
@@ -1661,6 +1671,42 @@ function drawAtt(){
 /* attachments: fetched through the Google Script (users need no Drive access) */
 const fileCache=new Map();
 function closeFmenu(){const m=$('fmenu');if(m)m.hidden=true}
+/* ---- select deals → download all their attachments in one zip ---- */
+const dSel=new Set();
+const goodFiles=d=>[...(d.billingFiles||[]).map(f=>({...f,k:'Billing'})),...(d.cnFiles||[]).map(f=>({...f,k:'CN'}))].filter(f=>/^[\w-]{10,}$/.test(f.id||''));
+function dSelUpdate(){
+  for(const id of [...dSel])if(!deals.some(d=>d.id===id))dSel.delete(id);
+  const L=deals.filter(d=>dSel.has(d.id)),nf=L.reduce((s,d)=>s+goodFiles(d).length,0),bar=$('dSelBar');
+  bar.hidden=!L.length;$('dSelTxt').textContent=`${L.length} deal${L.length>1?'s':''} selected · ${nf} file${nf===1?'':'s'}`;$('dSelDl').disabled=!nf;
+  const boxes=[...document.querySelectorAll('#dealT .dsel')],all=$('dSelAll');
+  if(all){const n=boxes.filter(b=>b.checked).length;all.checked=!!boxes.length&&n===boxes.length;all.indeterminate=n>0&&n<boxes.length}
+}
+document.addEventListener('change',e=>{
+  if(e.target.matches('#dealT .dsel')){const id=e.target.dataset.id;e.target.checked?dSel.add(id):dSel.delete(id);e.target.closest('tr').classList.toggle('picked',e.target.checked);dSelUpdate()}
+  else if(e.target.id==='dSelAll'){document.querySelectorAll('#dealT .dsel').forEach(b=>{b.checked=e.target.checked;e.target.checked?dSel.add(b.dataset.id):dSel.delete(b.dataset.id);b.closest('tr').classList.toggle('picked',e.target.checked)});dSelUpdate()}
+});
+$('dSelClr').addEventListener('click',()=>{dSel.clear();document.querySelectorAll('#dealT .dsel').forEach(b=>{b.checked=false;b.closest('tr').classList.remove('picked')});dSelUpdate()});
+$('dSelDl').addEventListener('click',async e=>{
+  const btn=e.currentTarget,L=deals.filter(d=>dSel.has(d.id)),safe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Deal';
+  const files=[],seen={};
+  for(const d of L){let dir=`${safe(d.disti)} - ${safe(d.qtr)} - ${safe(d.details)}`;if(seen[dir])dir+=` (${++seen[dir]})`;else seen[dir]=1;
+    for(const f of goodFiles(d))files.push({id:f.id,name:f.name,path:`${dir}/${f.k}/`})}
+  if(!files.length){say('The selected deals have no attachments.',true);return}
+  await downloadMany(files,`Deal attachments ${new Date().toISOString().slice(0,10)}.zip`,btn,true);
+});
+/* download several attachments at once → one .zip */
+let jszipP;const loadZip=()=>jszipP??=new Promise((ok,no)=>{if(window.JSZip)return ok(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>ok(window.JSZip);s.onerror=()=>{jszipP=null;no(new Error('zip library did not load'))};document.head.appendChild(s)});
+async function downloadMany(files,zipName,btn,alwaysZip){
+  if(files.length===1&&!alwaysZip)return downloadFile(files[0].id,files[0].name,btn);
+  const old=btn?.innerHTML;const set=t=>{if(btn)btn.textContent=t};if(btn)btn.disabled=true;
+  try{const Z=await loadZip(),zip=new Z(),used={};
+    for(let i=0;i<files.length;i++){set(`Fetching ${i+1}/${files.length}…`);const f=await getFileBlob(files[i].id);let n=f.name||files[i].name||('file'+(i+1));
+      n=(files[i].path||'')+n;if(used[n]){const p=n.lastIndexOf('.');n=p>0?n.slice(0,p)+' ('+(++used[n])+')'+n.slice(p):n+' ('+(++used[n])+')'}else used[n]=1;zip.file(n,f.blob)}
+    set('Zipping…');const blob=await zip.generateAsync({type:'blob'});await dl.save({filename:zipName,data:blob});say(`Downloaded ${files.length} files as ${zipName}`)}
+  catch(err){say('Download failed: '+(err?.message||'error')+' — try the files one by one.',true)}
+  if(btn){btn.disabled=false;btn.innerHTML=old}
+}
+
 function openFmenu(btn){
   const d=deals.find(x=>x.id===btn.dataset.deal);if(!d)return;const k=btn.dataset.k,fs=(d[k]||[]).filter(f=>/^[\w-]{10,}$/.test(f.id||''));
   const m=$('fmenu');
@@ -1794,7 +1840,10 @@ $('bNew').addEventListener('click',()=>openForm(null));
 $('bCancel').addEventListener('click',()=>closeForm());
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')&&!uploading)closeForm()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').className==='sheet on'&&!uploading)closeForm()});
-document.addEventListener('click',e=>{if(e.target.closest('.fbtn,#fmenu'))return;const tr=e.target.closest('.click[data-id]');if(tr){const d=deals.find(x=>x.id===tr.dataset.id);if(d)openForm(d)}});
+{const touch=matchMedia('(hover: none)');      // desktop: double-click a deal to open · phone/tablet: single tap
+ const open=e=>{if(e.target.closest('.fbtn,#fmenu,a,button,input,label,td.sel'))return;const tr=e.target.closest('.click[data-id]');if(!tr)return;const d=deals.find(x=>x.id===tr.dataset.id);if(d){getSelection()?.removeAllRanges();openForm(d)}};
+ document.addEventListener('dblclick',e=>{if(!touch.matches)open(e)});
+ document.addEventListener('click',e=>{if(touch.matches)open(e)});}
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();
   const o={};for(const k of F)o[k]=$('i_'+k).value.trim();
