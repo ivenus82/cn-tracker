@@ -670,7 +670,9 @@ i.dq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
  #dealT tr.tot td,#openT tr.tot td{background:transparent!important;border:0!important;box-shadow:none!important}
  #dealT tr.tot td,#openT tr.tot td{padding:0;padding-inline-start:0}#dealT tr.tot td::before,#openT tr.tot td::before{display:none}
 }
-.sel{width:1%;padding-right:4px!important}.sel input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--vio);cursor:pointer;vertical-align:middle}
+.sel{width:1%;padding-right:4px!important}
+#dealT:not(.selmode) tr.click td.sel,#dealT:not(.selmode) thead th.sel{display:none!important}
+.dselw{display:flex;align-items:center;gap:8px}#dSelMode{display:inline-flex;align-items:center;gap:7px;min-height:38px;font-size:13px}#dSelMode[hidden]{display:none}.sel input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--vio);cursor:pointer;vertical-align:middle}
 tr.picked td{background:color-mix(in srgb,var(--vio) 8%,transparent)!important}
 .dselbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--vioS);border-radius:12px;padding:6px 6px 6px 12px}
 .dselbar span{font-size:13px;font-weight:600;color:var(--vio)}.dselbar button{min-height:34px;font-size:12.5px;padding:0 12px}
@@ -778,7 +780,8 @@ tr.picked td{background:color-mix(in srgb,var(--vio) 8%,transparent)!important}
   <section id="vDeals" hidden>
     <div class="card tcard" style="margin-top:18px">
       <div class="ch"><div><h2>All Deals</h2><p class="cap" style="margin:0" id="cnt"></p></div>
-        <div class="dselbar" id="dSelBar" hidden><span id="dSelTxt"></span><button type="button" id="dSelClr">Clear</button><button type="button" class="pri" id="dSelDl">Download attachments</button></div></div>
+        <div class="dselw"><button type="button" id="dSelMode" aria-pressed="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Download attachments</button>
+        <div class="dselbar" id="dSelBar" hidden><span id="dSelTxt"></span><button type="button" id="dSelClr">Cancel</button><button type="button" class="pri" id="dSelDl">Download</button></div></div></div>
       <div class="scroll"><table class="stack" id="dealT"></table></div>
       <div class="foot"><span class="muted">Data is stored in your Google Sheet; attachments in Google Drive.</span><button type="button" class="red" id="bClr" data-need="admin">Delete all deals</button></div>
       <div class="conf" id="clrConf">Delete ALL deals from the Google Sheet? Export Excel first if you need a backup.
@@ -1677,7 +1680,8 @@ const goodFiles=d=>[...(d.billingFiles||[]).map(f=>({...f,k:'Billing'})),...(d.c
 function dSelUpdate(){
   for(const id of [...dSel])if(!deals.some(d=>d.id===id))dSel.delete(id);
   const L=deals.filter(d=>dSel.has(d.id)),nf=L.reduce((s,d)=>s+goodFiles(d).length,0),bar=$('dSelBar');
-  bar.hidden=!L.length;$('dSelTxt').textContent=`${L.length} deal${L.length>1?'s':''} selected · ${nf} file${nf===1?'':'s'}`;$('dSelDl').disabled=!nf;
+  const on=$('dealT').classList.contains('selmode');bar.hidden=!on;$('dSelMode').hidden=on;
+  $('dSelTxt').textContent=L.length?`${L.length} deal${L.length>1?'s':''} selected · ${nf} file${nf===1?'':'s'}`:'Tick the deals you want';$('dSelDl').disabled=!nf;
   const boxes=[...document.querySelectorAll('#dealT .dsel')],all=$('dSelAll');
   if(all){const n=boxes.filter(b=>b.checked).length;all.checked=!!boxes.length&&n===boxes.length;all.indeterminate=n>0&&n<boxes.length}
 }
@@ -1685,11 +1689,12 @@ document.addEventListener('change',e=>{
   if(e.target.matches('#dealT .dsel')){const id=e.target.dataset.id;e.target.checked?dSel.add(id):dSel.delete(id);e.target.closest('tr').classList.toggle('picked',e.target.checked);dSelUpdate()}
   else if(e.target.id==='dSelAll'){document.querySelectorAll('#dealT .dsel').forEach(b=>{b.checked=e.target.checked;e.target.checked?dSel.add(b.dataset.id):dSel.delete(b.dataset.id);b.closest('tr').classList.toggle('picked',e.target.checked)});dSelUpdate()}
 });
-$('dSelClr').addEventListener('click',()=>{dSel.clear();document.querySelectorAll('#dealT .dsel').forEach(b=>{b.checked=false;b.closest('tr').classList.remove('picked')});dSelUpdate()});
+$('dSelClr').addEventListener('click',()=>{dSel.clear();document.querySelectorAll('#dealT .dsel').forEach(b=>{b.checked=false;b.closest('tr').classList.remove('picked')});$('dealT').classList.remove('selmode');dSelUpdate()});
+$('dSelMode').addEventListener('click',()=>{$('dealT').classList.add('selmode');dSelUpdate()});
 $('dSelDl').addEventListener('click',async e=>{
   const btn=e.currentTarget,L=deals.filter(d=>dSel.has(d.id)),safe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Deal';
   const files=[],seen={};
-  for(const d of L){let dir=`${safe(d.disti)} - ${safe(d.qtr)} - ${safe(d.details)}`;if(seen[dir])dir+=` (${++seen[dir]})`;else seen[dir]=1;
+  for(const d of L){let dir=[d.disti,d.qtr,d.urn].map(safe).filter(x=>x&&x!=='Deal').join(' - ')||'Deal';if(seen[dir])dir+=` (${++seen[dir]})`;else seen[dir]=1;
     for(const f of goodFiles(d))files.push({id:f.id,name:f.name,path:`${dir}/${f.k}/`})}
   if(!files.length){say('The selected deals have no attachments.',true);return}
   await downloadMany(files,`Deal attachments ${new Date().toISOString().slice(0,10)}.zip`,btn,true);
@@ -1941,7 +1946,7 @@ async function refresh(quiet){
     if(j.user){SES.user=j.user;saveSes();applyUser()}
     if(!busy){deals=j.deals.filter(d=>d.id).map(d=>({...d,billingFiles:pj(d.billingFiles),cnFiles:pj(d.cnFiles),billing:num(d.billing),cn:num(d.cn),created:+d.created||0,updated:+d.updated||0}));render();bk=Array.isArray(j.backend)?j.backend.filter(r=>r.key):[];renderBk()}
     $('sync').textContent=`${deals.length} deals · Google Sheet · refreshed ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`;
-  }catch(err){$('sync').textContent='Could not load from Google Sheet: '+(err?.message||'check URL / password / internet')}
+  }catch(err){$('sync').textContent='Could not load from Google Sheet: '+(err?.message||'check  / password / internet')}
 }
 const pj=s=>{if(Array.isArray(s))return s;try{const a=JSON.parse(s||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1949,7 +1954,7 @@ db={collection:()=>({doc:(id)=>{id=id||newId();return{id,
   set:async o=>{busy=true;try{await call({action:'set',id,data:o});const i=deals.findIndex(d=>d.id===id);if(i>=0)deals[i]={id,...o};else deals.push({id,...o});render()}finally{busy=false}refresh(true)},
   delete:async()=>{busy=true;try{await call({action:'delete',id});deals=deals.filter(d=>d.id!==id);render()}finally{busy=false}refresh(true)}}}}),
   bulk:async items=>{busy=true;try{for(let i=0;i<items.length;i+=200){await call({action:'bulk',items:items.slice(i,i+200)});say(`Importing… ${Math.min(i+200,items.length)}/${items.length}`)}}finally{busy=false}await refresh(true)}};
-dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
+dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=.createObject(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{.revokeObject(a.href);a.remove()},1000)}};
 
 /* connection panel */
 function openConn(){$('c_url').value=CFG.url||'';$('connSheet').className='sheet on'}
